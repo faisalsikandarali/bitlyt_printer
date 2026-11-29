@@ -616,6 +616,10 @@
           style="background: var(--card-tint); color: var(--text-secondary); border: 1px solid var(--border); padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 13px; cursor: pointer;">
           🧹 Purge Expired Files
         </button>
+        <button onclick="openResetDbModal()"
+          style="background: #FEF2F2; color: #DC2626; border: 1px solid #FCA5A5; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer;">
+          🗑️ Reset Database
+        </button>
         <a href="http://127.0.0.1:8787/api/pos/closing-slip" target="_blank" style="text-decoration: none;">
           <button
             style="background: var(--card-tint); color: var(--accent); border: 1px solid var(--border); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer;">
@@ -710,6 +714,58 @@
       </div>
     </div>
   </main>
+
+  <!-- Reset Database Modal -->
+  <div class="modal-backdrop" id="reset-db-modal">
+    <div class="modal-content" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: #DC2626;">🗑️ Full Database Reset</h3>
+        <button class="btn-tool" onclick="closeResetDbModal()">✕</button>
+      </div>
+
+      <!-- Warning Box -->
+      <div style="background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 12px; padding: 14px 16px;">
+        <div style="font-size: 13px; font-weight: 700; color: #DC2626; margin-bottom: 6px;">⚠️ Yeh action undo nahi ho sakta!</div>
+        <ul style="font-size: 12px; color: #7F1D1D; line-height: 1.8; padding-left: 16px; margin: 0;">
+          <li>Tamam print jobs aur queue clear ho jayegi</li>
+          <li>Tamam uploaded files delete ho jayenge</li>
+          <li>Daily closing records reset ho jayenge</li>
+          <li>Printer list bhi hata di jayegi</li>
+        </ul>
+        <div style="font-size: 12px; color: #DC2626; font-weight: 700; margin-top: 8px;">
+          ✅ Sirf yeh bacha rahega: Shop settings, License key
+        </div>
+      </div>
+
+      <!-- Double confirm: type RESET -->
+      <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">
+        Confirm karne ke liye neeche <strong style="color: #DC2626; font-family: monospace;">RESET</strong> likhein:
+      </div>
+      <input type="text" id="reset-confirm-input"
+        placeholder="RESET likhein yahan..."
+        oninput="checkResetConfirm()"
+        style="
+          width: 100%; padding: 10px 14px; border: 2px solid #FCA5A5;
+          border-radius: 10px; font-size: 14px; font-weight: 700;
+          font-family: 'JetBrains Mono', monospace; color: #DC2626;
+          background: #FFF5F5; outline: none; box-sizing: border-box;
+          text-transform: uppercase; letter-spacing: 0.08em;
+        " />
+
+      <!-- Error/Status -->
+      <div id="reset-db-status" style="display: none; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 8px;"></div>
+
+      <!-- Actions -->
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn-tool" onclick="closeResetDbModal()">Cancel</button>
+        <button id="btn-confirm-reset" onclick="executeFullReset()" disabled style="
+          background: #DC2626; color: #fff; border: none; border-radius: 8px;
+          padding: 10px 20px; font-size: 13px; font-weight: 700; cursor: not-allowed;
+          opacity: 0.4; font-family: inherit; transition: all 0.2s ease;
+        ">🗑️ Hamesha ke liye Delete Karo</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Reject Reason Modal -->
   <div class="modal-backdrop" id="reject-modal">
@@ -968,6 +1024,79 @@
   </footer>
 
   <script>
+    // ══════════════════════════════════════════════════════
+    //  RESET DATABASE
+    // ══════════════════════════════════════════════════════
+
+    function openResetDbModal() {
+      document.getElementById('reset-confirm-input').value = '';
+      const btn = document.getElementById('btn-confirm-reset');
+      btn.disabled = true;
+      btn.style.opacity = '0.4';
+      btn.style.cursor = 'not-allowed';
+      const statusDiv = document.getElementById('reset-db-status');
+      statusDiv.style.display = 'none';
+      document.getElementById('reset-db-modal').classList.add('active');
+    }
+
+    function closeResetDbModal() {
+      document.getElementById('reset-db-modal').classList.remove('active');
+    }
+
+    function checkResetConfirm() {
+      const val = document.getElementById('reset-confirm-input').value.trim().toUpperCase();
+      const btn = document.getElementById('btn-confirm-reset');
+      const isMatch = val === 'RESET';
+      btn.disabled = !isMatch;
+      btn.style.opacity = isMatch ? '1' : '0.4';
+      btn.style.cursor = isMatch ? 'pointer' : 'not-allowed';
+    }
+
+    async function executeFullReset() {
+      const btn = document.getElementById('btn-confirm-reset');
+      const statusDiv = document.getElementById('reset-db-status');
+      btn.innerText = '⏳ Resetting...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('http://127.0.0.1:8787/api/maintenance/reset-database', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ confirm: 'RESET' }),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          statusDiv.style.display = 'block';
+          statusDiv.style.background = '#ECFDF5';
+          statusDiv.style.color = '#059669';
+          statusDiv.style.border = '1px solid #A7F3D0';
+          statusDiv.innerText = data.message;
+          showDesktopToast('🗑️ Database reset ho gayi!', 'info');
+          // Close after 2.5s and refresh queue
+          setTimeout(() => {
+            closeResetDbModal();
+            loadJobs();
+            loadPosStats();
+          }, 2500);
+        } else {
+          statusDiv.style.display = 'block';
+          statusDiv.style.background = '#FEF2F2';
+          statusDiv.style.color = '#DC2626';
+          statusDiv.style.border = '1px solid #FCA5A5';
+          statusDiv.innerText = '❌ ' + (data.error || 'Reset failed');
+        }
+      } catch (err) {
+        statusDiv.style.display = 'block';
+        statusDiv.style.background = '#FEF2F2';
+        statusDiv.style.color = '#DC2626';
+        statusDiv.style.border = '1px solid #FCA5A5';
+        statusDiv.innerText = '❌ Server error: ' + err.message;
+      } finally {
+        btn.innerText = '🗑️ Hamesha ke liye Delete Karo';
+      }
+    }
+
     async function checkHealth() {
       try {
         const res = await fetch('http://127.0.0.1:8787/api/health');
