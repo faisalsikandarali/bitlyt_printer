@@ -676,6 +676,10 @@
             <span>Completed</span>
             <span class="tab-count" id="count-completed">0</span>
           </button>
+          <button class="tab-pill" id="tab-rejected" style="color: #EF4444;" onclick="switchQueueTab('rejected')">
+            <span>Rejected</span>
+            <span class="tab-count" id="count-rejected" style="background: #FEE2E2; color: #DC2626;">0</span>
+          </button>
         </div>
       </div>
 
@@ -949,16 +953,20 @@
 
       const newJobs = allJobs.filter(j => j.job_status === 'new' || j.job_status === 'pending_approval');
       const printingJobs = allJobs.filter(j => j.job_status === 'approved' || j.job_status === 'printing' || j.job_status === 'printed');
-      const completedJobs = allJobs.filter(j => j.job_status === 'completed' || j.job_status === 'rejected');
+      const completedJobs = allJobs.filter(j => j.job_status === 'completed');
+      const rejectedJobs = allJobs.filter(j => j.job_status === 'rejected');
 
       document.getElementById('count-new').innerText = newJobs.length;
       document.getElementById('count-printing').innerText = printingJobs.length;
       document.getElementById('count-completed').innerText = completedJobs.length;
+      const rejCountEl = document.getElementById('count-rejected');
+      if (rejCountEl) rejCountEl.innerText = rejectedJobs.length;
 
       let filtered = [];
       if (activeQueueTab === 'new') filtered = newJobs;
       else if (activeQueueTab === 'printing') filtered = printingJobs;
       else if (activeQueueTab === 'completed') filtered = completedJobs;
+      else if (activeQueueTab === 'rejected') filtered = rejectedJobs;
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -972,6 +980,7 @@
 
       container.innerHTML = filtered.map(job => {
         const isNew = job.job_status === 'new';
+        const isInstant = job.operator_notes && (job.operator_notes.includes('Instant') || job.operator_notes.includes('auto') || job.operator_notes.includes('Spooling'));
 
         let actions = '';
         if (activeQueueTab === 'new') {
@@ -986,6 +995,11 @@
             <button class="btn-action" onclick="retryPrint(${job.id})">🔄 Paper Jam / Retry</button>
             <button class="btn-action btn-complete" onclick="setJobStatus(${job.id}, 'completed')">✓ Mark Completed & Paid</button>
           `;
+        } else if (activeQueueTab === 'rejected') {
+          actions = `
+            <button class="btn-action" style="background: var(--card-tint); color: var(--text-primary);" onclick="openDocModal(${job.id})">👁️ View</button>
+            <button class="btn-action btn-print" style="background: #10B981; border-color: #10B981;" onclick="setJobStatus(${job.id}, 'new')">↩️ Restore to Queue</button>
+          `;
         } else {
           actions = `
             <button class="btn-action" style="background: var(--card-tint); color: var(--text-primary);" onclick="openDocModal(${job.id})">👁️ View</button>
@@ -993,12 +1007,16 @@
           `;
         }
 
+        const instantBadge = isInstant 
+          ? `<span style="background: #FEF3C7; color: #D97706; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; border: 1px solid #FDE68A; margin-left: 6px;">⚡ INSTANT DIRECT PRINT</span>`
+          : '';
+
         return `
           <div class="job-card ${isNew ? 'new-order' : ''}">
             <div class="job-left">
               <div class="token-badge">${job.job_token}</div>
               <div>
-                <div class="job-meta-title">Order #${job.id} · ${job.total_files} File(s) · ${job.total_pages} Prints</div>
+                <div class="job-meta-title">Order #${job.id} · ${job.total_files} File(s) · ${job.total_pages} Prints ${instantBadge}</div>
                 <div class="job-meta-sub">
                   <span>Pay: ${job.payment_method.toUpperCase()}</span>
                   <span>•</span>

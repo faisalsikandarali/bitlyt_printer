@@ -780,13 +780,28 @@
   </div>
 
   <!-- Sticky Bottom Bar -->
-  <div class="bottom-bar">
-    <div class="price-meta">
-      <span class="price-label">Total Bill</span>
-      <span class="price-amount" id="total-bill-display">Rs. 0.00</span>
+  <div class="bottom-bar" style="flex-direction: column; gap: 10px; padding: 12px 16px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+      <div class="price-meta">
+        <span class="price-label">Total Bill</span>
+        <span class="price-amount" id="total-bill-display">Rs. 0.00</span>
+      </div>
+      <button class="btn-submit" id="btn-submit" disabled onclick="submitPrintOrder(false)" style="padding: 10px 16px; font-size: 13px;">
+        <span id="btn-submit-text">Send to Queue (Normal)</span>
+      </button>
     </div>
-    <button class="btn-submit" id="btn-submit" disabled onclick="submitPrintOrder()">
-      <span id="btn-submit-text">Send to Queue</span>
+
+    <!-- Bilingual Professional Instant Print Button -->
+    <button id="btn-instant-print" disabled onclick="submitPrintOrder(true)"
+      style="width: 100%; background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); color: #FFFFFF; border: none; border-radius: 12px; padding: 12px 16px; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35); transition: all 0.2s ease;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 18px;">⚡</span>
+        <div style="text-align: left; line-height: 1.2;">
+          <div>Instant Direct Print (No Edit / Auto-Print)</div>
+          <div style="font-size: 11px; opacity: 0.9; font-weight: 600;">فوری پرنٹ — بغیر کسی انتظار کے ڈائریکٹ پرنٹر سے نکالیں</div>
+        </div>
+      </div>
+      <span style="font-size: 16px;">🖨️</span>
     </button>
   </div>
 
@@ -869,16 +884,19 @@
       const section = document.getElementById('files-section');
       const prefCard = document.getElementById('pref-card');
 
+      const instantBtn = document.getElementById('btn-instant-print');
       if (uploadedFiles.length === 0) {
         section.style.display = 'none';
         prefCard.style.display = 'none';
         document.getElementById('btn-submit').disabled = true;
+        if (instantBtn) instantBtn.disabled = true;
         return;
       }
 
       section.style.display = 'block';
       prefCard.style.display = 'flex';
       document.getElementById('btn-submit').disabled = false;
+      if (instantBtn) instantBtn.disabled = false;
       document.getElementById('file-count').innerText = uploadedFiles.length;
 
       listContainer.innerHTML = uploadedFiles.map((file, idx) => {
@@ -1261,12 +1279,19 @@
       return total;
     }
 
-    async function submitPrintOrder() {
+    async function submitPrintOrder(isInstant = false) {
       if (uploadedFiles.length === 0) return;
 
       const submitBtn = document.getElementById('btn-submit');
-      submitBtn.disabled = true;
-      document.getElementById('btn-submit-text').innerHTML = '<span class="loading-spinner"></span> Submitting...';
+      const instantBtn = document.getElementById('btn-instant-print');
+      if (submitBtn) submitBtn.disabled = true;
+      if (instantBtn) instantBtn.disabled = true;
+
+      if (isInstant) {
+        if (instantBtn) instantBtn.innerHTML = '<span class="loading-spinner"></span> ⚡ Spooling to Printer... Direct Print Shuru!';
+      } else {
+        if (submitBtn) document.getElementById('btn-submit-text').innerHTML = '<span class="loading-spinner"></span> Submitting...';
+      }
 
       try {
         const payload = {
@@ -1276,6 +1301,7 @@
           copies: copies,
           isDuplex: isDuplex,
           paymentMethod: 'cash',
+          isInstant: isInstant,
           files: uploadedFiles.map(f => ({
             originalFilename: f.originalFilename,
             storedPath: f.storedPath,
@@ -1302,8 +1328,8 @@
           document.querySelector('.bottom-bar').style.display = 'none';
           document.getElementById('token-success-view').style.display = 'block';
 
-          document.getElementById('token-badge-display').innerText = data.token;
-          document.getElementById('summary-prints').innerText = `${data.pricing.totalPrintSides} Prints (${data.pricing.totalDocumentPages} Pages × ${copies} Copy)`;
+          document.getElementById('token-badge-display').innerText = data.token + (isInstant ? ' ⚡ INSTANT' : '');
+          document.getElementById('summary-prints').innerText = `${data.pricing.totalPrintSides} Prints (${data.pricing.totalDocumentPages} Pages × ${copies} Copy) ${isInstant ? '· Direct Printing' : ''}`;
           document.getElementById('summary-mode').innerText = selectedMode === 'bw' ? 'Black & White' : 'Full Color';
           document.getElementById('summary-paper').innerText = `${selectedPaper} (${isDuplex ? 'Back-to-Back' : 'Single-Sided'})`;
           document.getElementById('summary-cash').innerText = `Rs. ${data.pricing.totalAmount.toFixed(2)}`;
@@ -1311,13 +1337,27 @@
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           alert('Submission error: ' + data.error);
-          submitBtn.disabled = false;
+          if (submitBtn) submitBtn.disabled = false;
+          if (instantBtn) instantBtn.disabled = false;
         }
       } catch (err) {
         alert('Connection error: ' + err.message);
-        submitBtn.disabled = false;
+        if (submitBtn) submitBtn.disabled = false;
+        if (instantBtn) instantBtn.disabled = false;
       } finally {
-        document.getElementById('btn-submit-text').innerText = 'Send to Queue';
+        if (submitBtn) document.getElementById('btn-submit-text').innerText = 'Send to Queue (Normal)';
+        if (instantBtn) {
+          instantBtn.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 18px;">⚡</span>
+              <div style="text-align: left; line-height: 1.2;">
+                <div>Instant Direct Print (No Edit / Auto-Print)</div>
+                <div style="font-size: 11px; opacity: 0.9; font-weight: 600;">فوری پرنٹ — بغیر کسی انتظار کے ڈائریکٹ پرنٹر سے نکالیں</div>
+              </div>
+            </div>
+            <span style="font-size: 16px;">🖨️</span>
+          `;
+        }
       }
     }
 

@@ -23,6 +23,7 @@ interface SubmitOrderBody {
   copies: number;
   isDuplex?: boolean;
   paymentMethod?: "cash" | "easypaisa" | "jazzcash";
+  isInstant?: boolean;
   files: SubmitOrderFile[];
 }
 
@@ -31,7 +32,7 @@ export const jobsRoutes: FastifyPluginAsync = async (app) => {
   app.post("/api/jobs/submit", async (request, reply) => {
     try {
       const body = request.body as SubmitOrderBody;
-      const { customerPhone, colorMode = "bw", paperSize = "A4", copies = 1, isDuplex = false, paymentMethod = "cash", files } = body;
+      const { customerPhone, colorMode = "bw", paperSize = "A4", copies = 1, isDuplex = false, paymentMethod = "cash", isInstant = false, files } = body;
 
       if (!files || files.length === 0) {
         reply.status(400);
@@ -76,11 +77,24 @@ export const jobsRoutes: FastifyPluginAsync = async (app) => {
         });
       }
 
+      let autoSpoolResult: any = null;
+      if (isInstant) {
+        // Automatically dispatch directly to default printer without manual shopkeeper approval
+        try {
+          const { PrinterSpoolerService } = await import("../services/printerSpooler.js");
+          autoSpoolResult = await PrinterSpoolerService.printJob(job.id, undefined, { copies });
+        } catch (spoolErr) {
+          console.warn("Instant auto-spool error:", spoolErr);
+        }
+      }
+
       // Broadcast new job event to connected desktop apps
       WebSocketService.broadcast("job:new", {
-        job,
+        job: { ...job, is_instant: isInstant },
         pricing,
         files,
+        isInstant,
+        autoSpoolResult,
       });
 
       return {
