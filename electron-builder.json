@@ -7,6 +7,13 @@
     "output": "release",
     "buildResources": "build"
   },
+  "npmRebuild": false,
+  "nodeGypRebuild": false,
+  "asarUnpack": [
+    "**/node_modules/better-sqlite3/**",
+    "**/node_modules/sharp/**",
+    "**/node_modules/@img/**"
+  ],
   "files": [
     "dist/**/*",
     "public/**/*",
@@ -29,7 +36,7 @@
         "arch": ["x64"]
       }
     ],
-    "icon": "build/icon.png",
+    "icon": "build/icon.ico",
     "artifactName": "${productName}-Setup-${version}.${ext}",
     "requestedExecutionLevel": "asInvoker"
   },
@@ -37,9 +44,9 @@
     "oneClick": false,
     "perMachine": false,
     "allowToChangeInstallationDirectory": true,
-    "installerIcon": "build/icon.png",
-    "uninstallerIcon": "build/icon.png",
-    "installerHeaderIcon": "build/icon.png",
+    "installerIcon": "build/icon.ico",
+    "uninstallerIcon": "build/icon.ico",
+    "installerHeaderIcon": "build/icon.ico",
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
     "shortcutName": "BitLyt Print Master",
