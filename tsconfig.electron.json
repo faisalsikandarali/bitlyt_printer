@@ -3,5 +3,5 @@
   "compilerOptions": {
     "outDir": "./dist/electron"
   },
-  "include": ["electron/**/*", "shared/**/*"]
+  "include": ["electron/**/*", "server/**/*", "shared/**/*"]
 }
