@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BitLyt Print — Shopkeeper Control Center</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    :root {
+      --canvas: #FBF9F5;
+      --surface: #FFFFFF;
+      --card-tint: #F4EFEA;
+      --border: #EAE3D9;
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #A1A1AA;
+      --accent: #8C704F;
+      --accent-hover: #785E40;
+      --status-green: #10B981;
+      --status-amber: #F59E0B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--text-primary);
+      color: var(--surface);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--status-green);
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    main {
+      flex: 1;
+      padding: 36px 28px;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hero-text h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-text p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 540px;
+      line-height: 1.5;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .card-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Action Buttons on File Card */
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Modal Styles */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open,
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 650px;
+      width: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .preview-frame-container {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 480px;
+      height: 60vh;
+      max-height: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      user-select: none;
+    }
+
+    .preview-frame-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    #crop-canvas-wrapper {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      max-height: 480px;
+      line-height: 0;
+    }
+
+    #editor-source-img {
+      max-width: 100%;
+      max-height: 480px;
+      display: block;
+      object-fit: contain;
+    }
+
+    #crop-box {
+      display: none;
+      position: absolute;
+      border: 2px solid #3B82F6;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+      cursor: move;
+      box-sizing: border-box;
+      pointer-events: auto;
+    }
+
+    .crop-handle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #3B82F6;
+      border: 2px solid #fff;
+      border-radius: 2px;
+    }
+
+    .crop-handle.tl { top: -6px; left: -6px; cursor: nwse-resize; }
+    .crop-handle.tr { top: -6px; right: -6px; cursor: nesw-resize; }
+    .crop-handle.bl { bottom: -6px; left: -6px; cursor: nesw-resize; }
+    .crop-handle.br { bottom: -6px; right: -6px; cursor: nwse-resize; }
+
+    .crop-grid-line {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.4);
+      pointer-events: none;
+    }
+
+    .crop-badge-size {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 5px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .paste-drop-zone {
+      border: 2px dashed var(--accent);
+      background: #FDFBF8;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .paste-drop-zone:hover {
+      background: #F5EFEB;
+    }
+
+    .btn-tool {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-tool:hover {
+      background: var(--card-tint);
+    }
+
+    .price-input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .price-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .price-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .price-field input {
+      font-family: 'JetBrains Mono', monospace;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    /* Queue Styles */
+    .queue-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .queue-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .tab-pills {
+      display: flex;
+      gap: 8px;
+      background: var(--canvas);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-pill {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-pill.active {
+      background: var(--text-primary);
+      color: var(--surface);
+    }
+
+    .tab-count {
+      background: rgba(0, 0, 0, 0.08);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tab-pill.active .tab-count {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .job-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 120px;
+    }
+
+    .job-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .job-card.new-order {
+      border-color: var(--status-amber);
+      background: #FFFDF9;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.08);
+      animation: pulseGlow 1.5s ease infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from {
+        border-color: var(--status-amber);
+      }
+
+      to {
+        border-color: rgba(245, 158, 11, 0.3);
+      }
+    }
+
+    .job-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .token-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+
+    .job-meta-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .job-meta-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .job-price {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .job-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-action {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-print {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-print:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-complete {
+      background: #ECFDF5;
+      color: var(--status-green);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-reject {
+      background: #FEF2F2;
+      color: #EF4444;
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 16px 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">B</div>
+      <div>
+        <div class="brand-title">BitLyt Print</div>
+        <div class="brand-subtitle">Shopkeeper Desktop Master Server v1.0</div>
+      </div>
+    </div>
+    <div class="status-badge">
+      <span class="pulse-dot"></span>
+      <span id="server-status-label">Fastify Server: Port 8787 (Active)</span>
+      <span style="color: var(--border);">|</span>
+      <span id="printer-status-label" style="color: var(--accent); font-weight: 600;">Detecting Printer...</span>
+      <span style="color: var(--border);">|</span>
+      <span id="license-status-label" style="cursor: pointer; font-weight: 700; color: var(--text-primary);"
+        onclick="promptLicenseActivation()">🔑 License...</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero-banner">
+      <div class="hero-text">
+        <h1 id="shop-title-header">BitLyt Print Master Server</h1>
+        <p>Offline QR-Based Smart Printing System. Local Wi-Fi network is detected and ready for customer mobile
+          uploads.</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button onclick="openPricingModal()"
+          style="background: var(--surface); color: var(--text-primary); border: 1px solid var(--border); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer;">
+          ⚙️ Pricing Settings
+        </button>
+        <button onclick="triggerAutoPurge()"
+          style="background: var(--card-tint); color: var(--text-secondary); border: 1px solid var(--border); padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 13px; cursor: pointer;">
+          🧹 Purge Expired Files
+        </button>
+        <a href="http://127.0.0.1:8787/api/pos/closing-slip" target="_blank" style="text-decoration: none;">
+          <button
+            style="background: var(--card-tint); color: var(--accent); border: 1px solid var(--border); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer;">
+            💰 Daily Closing Slip
+          </button>
+        </a>
+        <a href="http://127.0.0.1:8787/api/network/standee" target="_blank" style="text-decoration: none;">
+          <button
+            style="background: var(--text-primary); color: #fff; border: none; padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 13px; cursor: pointer;">
+            🖨️ View Counter Standee
+          </button>
+        </a>
+      </div>
+    </div>
+
+    <!-- Dual QR & Local IP Panel -->
+    <div
+      style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px;">
+      <div style="display: flex; align-items: center; gap: 20px;">
+        <img id="portal-qr-img" src="" alt="Portal QR"
+          style="width: 140px; height: 140px; border-radius: 10px; border: 1px solid var(--border); padding: 4px; background: #fff;" />
+        <div>
+          <span
+            style="font-size: 11px; font-weight: 700; background: var(--accent); color: #fff; padding: 3px 8px; border-radius: 4px; text-transform: uppercase;">Customer
+            Portal QR</span>
+          <h2 style="font-size: 18px; margin: 6px 0 4px 0; font-family: 'JetBrains Mono', monospace;"
+            id="portal-url-display">http://...</h2>
+          <p style="font-size: 13px; color: var(--text-secondary); max-width: 440px;">Customer counter par phone camera
+            se is QR ko scan kar ke bina kisi app ke direct PDF/Image upload karega.</p>
+        </div>
+      </div>
+      <div
+        style="text-align: right; background: var(--card-tint); border: 1px dashed var(--border); padding: 14px 20px; border-radius: 12px;">
+        <div style="font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Active
+          Local IPv4</div>
+        <div
+          style="font-size: 20px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--text-primary);"
+          id="active-ip-display">Detecting...</div>
+        <div style="font-size: 12px; color: var(--status-green); font-weight: 600; margin-top: 4px;">● Wi-Fi Adapter
+          Active</div>
+      </div>
+    </div>
+
+    <div class="grid-cards">
+      <div class="card">
+        <div class="card-label">Today's Orders</div>
+        <div class="card-value" id="pos-orders-display">0 Orders</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Printed Today</div>
+        <div class="card-value" id="pos-prints-display">0 Prints</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Cash in Drawer</div>
+        <div class="card-value" style="color: var(--accent);" id="pos-cash-display">Rs. 0.00</div>
+      </div>
+    </div>
+
+    <!-- Live Queue Section -->
+    <div class="queue-section">
+      <div class="queue-header">
+        <div>
+          <h2 class="queue-title">Live Print Queue</h2>
+          <span style="font-size: 12px; color: var(--text-secondary);">Real-time local WebSocket feed (Zero lag)</span>
+        </div>
+
+        <div class="tab-pills">
+          <button class="tab-pill active" id="tab-new" onclick="switchQueueTab('new')">
+            <span>New Orders</span>
+            <span class="tab-count" id="count-new">0</span>
+          </button>
+          <button class="tab-pill" id="tab-printing" onclick="switchQueueTab('printing')">
+            <span>Printing</span>
+            <span class="tab-count" id="count-printing">0</span>
+          </button>
+          <button class="tab-pill" id="tab-completed" onclick="switchQueueTab('completed')">
+            <span>Completed</span>
+            <span class="tab-count" id="count-completed">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="job-list" id="job-list-container">
+        <div class="empty-state">
+          <div class="empty-icon">🖨️</div>
+          <div>No print jobs in this tab right now.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Pricing Settings Modal -->
+  <div class="modal-backdrop" id="pricing-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ Shop Rate Card & Pricing Settings</h3>
+        <button class="btn-tool" onclick="closePricingModal()">✕</button>
+      </div>
+
+      <div class="price-input-grid">
+        <div class="price-field">
+          <label>Shop Name</label>
+          <input type="text" id="set-shop-name" placeholder="BitLyt Print Shop" />
+        </div>
+        <div class="price-field">
+          <label>Contact Phone</label>
+          <input type="text" id="set-phone" placeholder="0300-1234567" />
+        </div>
+        <div class="price-field">
+          <label>A4 Black & White (Rs./page)</label>
+          <input type="number" step="0.5" id="set-rate-a4-bw" />
+        </div>
+        <div class="price-field">
+          <label>A4 Full Color (Rs./page)</label>
+          <input type="number" step="0.5" id="set-rate-a4-color" />
+        </div>
+        <div class="price-field">
+          <label>Legal B&W (Rs./page)</label>
+          <input type="number" step="0.5" id="set-rate-legal-bw" />
+        </div>
+        <div class="price-field">
+          <label>Legal Color (Rs./page)</label>
+          <input type="number" step="0.5" id="set-rate-legal-color" />
+        </div>
+        <div class="price-field">
+          <label>A3 B&W (Rs./page)</label>
+          <input type="number" step="0.5" id="set-rate-a3-bw" />
+        </div>
+        <div class="price-field">
+          <label>A3 Color (Rs./page)</label>
+          <input type="number" step="0.5" id="set-rate-a3-color" />
+        </div>
+        <div class="price-field">
+          <label>Duplex Discount (%)</label>
+          <input type="number" step="1" id="set-duplex-discount" />
+        </div>
+        <div class="price-field">
+          <label>Auto-Purge (Hours)</label>
+          <input type="number" step="1" id="set-purge-hours" />
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+        <button class="btn-tool" onclick="closePricingModal()">Cancel</button>
+        <button class="btn-action btn-print" onclick="savePricingSettings()">💾 Save Rates</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Preview, Edit & Replace Modal -->
+  <div class="modal-backdrop" id="doc-modal">
+    <div class="modal-content" style="max-width: 950px; width: 95vw;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="doc-modal-token">Order Document Preview</h3>
+          <span style="font-size: 12px; color: var(--text-secondary);" id="doc-modal-filename">Loading file...</span>
+        </div>
+        <button class="btn-tool" onclick="closeDocModal()">✕</button>
+      </div>
+
+      <!-- Preview Viewport -->
+      <div class="preview-frame-container" id="doc-preview-container">
+        <div style="color: var(--text-muted); font-size: 13px;">Loading Preview...</div>
+      </div>
+
+      <!-- Edit / Rotate / Download / PDF Pages Toolbar -->
+      <div class="editor-toolbar">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button class="btn-tool" onclick="rotateModalDoc(-90)">↺ Left 90°</button>
+          <button class="btn-tool" onclick="rotateModalDoc(90)">↻ Right 90°</button>
+          <button class="btn-tool" id="btn-toggle-crop" onclick="toggleCropMode()">✂️ Crop Tool</button>
+          <button class="btn-tool" id="btn-apply-crop" style="display: none; background: var(--status-green); color: #fff; border-color: var(--status-green);" onclick="applyCrop()">✓ Apply Crop</button>
+          <button class="btn-tool" id="btn-cancel-crop" style="display: none;" onclick="cancelCrop()">✕ Cancel Crop</button>
+          
+          <button class="btn-tool" id="btn-pdf-pages-toggle" style="background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE;" onclick="togglePdfPageRangeBox()">📄 Select Pages to Print</button>
+          
+          <button class="btn-tool" onclick="downloadCurrentDoc()">⬇️ Save to PC</button>
+          <button class="btn-tool" onclick="printModalDoc()">🖨️ Print This File</button>
+        </div>
+        <div style="font-size: 12px; font-family: 'JetBrains Mono', monospace;" id="doc-page-info">Pages: 1</div>
+      </div>
+
+      <!-- PDF Page Selection / Slicer Box -->
+      <div id="pdf-pages-box" style="display: none; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 14px; gap: 12px; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 13px; font-weight: 700; color: #0F172A;">📄 Custom Page Selection / Range</span>
+          <span style="font-size: 11px; color: #64748B;">Example: <code>1-5</code> ya <code>1, 3, 5</code> ya <code>1</code></span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <input type="text" id="pdf-range-input" placeholder="e.g. 1-10 or 1,4,6 or 1"
+            style="flex: 1; min-width: 220px; padding: 10px 14px; border: 2px solid #3B82F6; background: #FFFFFF; color: #000000; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; outline: none; z-index: 10; position: relative;"
+            onclick="this.focus()"
+            onfocus="this.select()"
+            onkeydown="if(event.key === 'Enter') applyPdfPageSlice()" />
+          <button class="btn-tool" id="btn-slice-action" style="background: #1D4ED8; color: #fff; border-color: #1D4ED8; font-weight: 700; padding: 10px 16px;" onclick="applyPdfPageSlice()">✓ Slice & Update Order</button>
+          <button class="btn-tool" style="padding: 10px 14px;" onclick="promptPdfRange()">⌨️ Prompt Se Likhein</button>
+          <button class="btn-tool" style="padding: 10px 14px;" onclick="resetPdfPages()">🔄 All Pages</button>
+        </div>
+        <div id="pdf-slice-status-badge" style="display: none; font-size: 12px; font-weight: 700; color: #059669; background: #ECFDF5; padding: 6px 12px; border-radius: 6px; border: 1px solid #A7F3D0;">
+          ✅ Updated!
+        </div>
+        <div style="font-size: 11px; color: #475569;">
+          Is option se customer ke kehne par sirf specific pages hi select honge aur ticket ka total bill / page count bhi automatically adjust ho jayega!
+        </div>
+      </div>
+
+      <!-- File Replacement / Paste Area -->
+      <div class="paste-drop-zone" id="paste-drop-zone" tabindex="0">
+        <div style="font-size: 18px; margin-bottom: 4px;">📋 Updated Document Lagayein / Paste Karein</div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">
+          PC me edit kar ke yahan <strong>Ctrl + V</strong> dabayein ya file select karein. Yeh ticket me replace ho
+          jayega!
+        </div>
+        <input type="file" id="modal-file-replace-input" style="display: none;" onchange="handleModalFileSelect(event)"
+          accept=".pdf,.png,.jpg,.jpeg" />
+        <button class="btn-tool" style="margin: 0 auto;"
+          onclick="document.getElementById('modal-file-replace-input').click()">
+          📁 PC Se File Select Karein
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    BitLyt Technologies &copy; 2026 · 100% Offline Local Wi-Fi Smart Printing System
+  </footer>
+
+  <script>
+    async function checkHealth() {
+      try {
+        const res = await fetch('http://127.0.0.1:8787/api/health');
+        const data = await res.json();
+        
+        const serverLabel = document.getElementById('server-status-label');
+        if (serverLabel) serverLabel.innerText = 'Fastify Server: Port 8787 (Active)';
+
+        // Fetch settings to verify SQLite
+        const settingsRes = await fetch('http://127.0.0.1:8787/api/settings');
+        const settings = await settingsRes.json();
+        const headerTitle = document.getElementById('shop-title-header');
+        if (headerTitle) headerTitle.innerText = settings.shop_name;
+
+        // Fetch Network & QR Info
+        const netRes = await fetch('http://127.0.0.1:8787/api/network/info');
+        const netData = await netRes.json();
+        const ipDisplay = document.getElementById('active-ip-display');
+        if (ipDisplay) ipDisplay.innerText = netData.localIp;
+        const portalUrl = document.getElementById('portal-url-display');
+        if (portalUrl) portalUrl.innerText = netData.portalUrl;
+        const qrImg = document.getElementById('portal-qr-img');
+        if (qrImg && netData.portal) qrImg.src = netData.portal.qrDataUrl;
+
+        const apiOutput = document.getElementById('api-output');
+        if (apiOutput) {
+          apiOutput.innerText = JSON.stringify({ health: data, settings, network: { localIp: netData.localIp, portalUrl: netData.portalUrl } }, null, 2);
+        }
+      } catch (err) {
+        console.warn('Health check error:', err);
+        const apiOutput = document.getElementById('api-output');
+        if (apiOutput) apiOutput.innerText = 'Waiting for Fastify listener: ' + err.message;
+      }
+    }
+    let activeQueueTab = 'new';
+    let allJobs = [];
+
+    // Web Audio Synthesizer Chime (440Hz -> 660Hz warm chime)
+    let audioCtxInstance = null;
+    function playWarmChime() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtxInstance) {
+          audioCtxInstance = new AudioContext();
+        }
+        if (audioCtxInstance.state === 'suspended') {
+          audioCtxInstance.resume();
+        }
+
+        const ctx = audioCtxInstance;
+        const playTone = (freq, start, duration) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+          gain.gain.setValueAtTime(0.3, ctx.currentTime + start);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + start);
+          osc.stop(ctx.currentTime + start + duration);
+        };
+
+        playTone(523.25, 0, 0.22); // Note C5
+        playTone(659.25, 0.14, 0.38); // Note E5
+      } catch (err) {
+        console.warn('Audio chime error:', err);
+      }
+    }
+
+    // Connect WebSocket
+    function initWebSocket() {
+      const wsUrl = 'ws://127.0.0.1:8787/ws/queue';
+      const socket = new WebSocket(wsUrl);
+
+      socket.onopen = () => {
+        console.log('Connected to BitLyt WebSocket Queue');
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.event === 'job:new') {
+            playWarmChime();
+            loadJobs(); // Refresh jobs
+          } else if (data.event === 'job:updated') {
+            loadJobs();
+          }
+        } catch (e) {
+          console.error('WS parse error:', e);
+        }
+      };
+
+      socket.onclose = () => {
+        setTimeout(initWebSocket, 2000); // Auto reconnect
+      };
+    }
+
+    async function loadJobs() {
+      try {
+        const res = await fetch('http://127.0.0.1:8787/api/jobs');
+        const data = await res.json();
+        if (data.success) {
+          allJobs = data.jobs;
+          renderQueue();
+        }
+      } catch (err) {
+        console.warn('Jobs fetch error:', err);
+      }
+    }
+
+    function switchQueueTab(tab) {
+      activeQueueTab = tab;
+      document.querySelectorAll('.tab-pill').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const container = document.getElementById('job-list-container');
+
+      const newJobs = allJobs.filter(j => j.job_status === 'new' || j.job_status === 'pending_approval');
+      const printingJobs = allJobs.filter(j => j.job_status === 'approved' || j.job_status === 'printing' || j.job_status === 'printed');
+      const completedJobs = allJobs.filter(j => j.job_status === 'completed' || j.job_status === 'rejected');
+
+      document.getElementById('count-new').innerText = newJobs.length;
+      document.getElementById('count-printing').innerText = printingJobs.length;
+      document.getElementById('count-completed').innerText = completedJobs.length;
+
+      let filtered = [];
+      if (activeQueueTab === 'new') filtered = newJobs;
+      else if (activeQueueTab === 'printing') filtered = printingJobs;
+      else if (activeQueueTab === 'completed') filtered = completedJobs;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🖨️</div>
+            <div>No print jobs in this tab right now.</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(job => {
+        const isNew = job.job_status === 'new';
+
+        let actions = '';
+        if (activeQueueTab === 'new') {
+          actions = `
+            <button class="btn-action" style="background: var(--card-tint); color: var(--text-primary);" onclick="openDocModal(${job.id})">👁️ Preview & Edit</button>
+            <button class="btn-action btn-print" onclick="triggerPrint(${job.id})">🖨️ Approve & Print</button>
+            <button class="btn-action btn-reject" onclick="setJobStatus(${job.id}, 'rejected')">✕ Reject</button>
+          `;
+        } else if (activeQueueTab === 'printing') {
+          actions = `
+            <button class="btn-action" style="background: var(--card-tint); color: var(--text-primary);" onclick="openDocModal(${job.id})">👁️ View</button>
+            <button class="btn-action" onclick="retryPrint(${job.id})">🔄 Paper Jam / Retry</button>
+            <button class="btn-action btn-complete" onclick="setJobStatus(${job.id}, 'completed')">✓ Mark Completed & Paid</button>
+          `;
+        } else {
+          actions = `
+            <button class="btn-action" style="background: var(--card-tint); color: var(--text-primary);" onclick="openDocModal(${job.id})">👁️ View</button>
+            <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Status: ${job.job_status.toUpperCase()}</span>
+          `;
+        }
+
+        return `
+          <div class="job-card ${isNew ? 'new-order' : ''}">
+            <div class="job-left">
+              <div class="token-badge">${job.job_token}</div>
+              <div>
+                <div class="job-meta-title">Order #${job.id} · ${job.total_files} File(s) · ${job.total_pages} Prints</div>
+                <div class="job-meta-sub">
+                  <span>Pay: ${job.payment_method.toUpperCase()}</span>
+                  <span>•</span>
+                  <span>${job.created_at}</span>
+                  <span>•</span>
+                  <span class="job-price">Rs. ${job.total_amount.toFixed(2)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="job-actions">
+              ${actions}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function setJobStatus(id, status) {
+      try {
+        const res = await fetch(`http://127.0.0.1:8787/api/jobs/${id}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          loadJobs();
+        }
+      } catch (err) {
+        alert('Status update error: ' + err.message);
+      }
+    }
+
+    async function triggerPrint(jobId) {
+      try {
+        const res = await fetch(`http://127.0.0.1:8787/api/jobs/${jobId}/print`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        const data = await res.json();
+        if (data.success) {
+          switchQueueTab('printing');
+          loadJobs();
+        } else {
+          alert('Spooler Error: ' + data.error);
+        }
+      } catch (err) {
+        alert('Print error: ' + err.message);
+      }
+    }
+
+    async function retryPrint(jobId) {
+      try {
+        const res = await fetch(`http://127.0.0.1:8787/api/jobs/${jobId}/retry`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(`Job re-sent to spooler: ${data.message}`);
+          loadJobs();
+        } else {
+          alert('Retry failed: ' + data.error);
+        }
+      } catch (err) {
+        alert('Retry error: ' + err.message);
+      }
+    }
+
+    async function loadPrinters() {
+      try {
+        const res = await fetch('http://127.0.0.1:8787/api/printers');
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('printer-status-label').innerText = `🖨️ ${data.defaultPrinter} (Ready)`;
+        }
+      } catch (err) {
+        console.warn('Printer discovery error:', err);
+      }
+    }
+
+    async function loadPosStats() {
+      try {
+        const res = await fetch('http://127.0.0.1:8787/api/pos/today');
+        const data = await res.json();
+        if (data.success) {
+          const s = data.stats;
+          document.getElementById('pos-orders-display').innerText = `${s.totalJobs} Orders (${s.completedJobs} Done)`;
+          document.getElementById('pos-prints-display').innerText = `${s.totalPrints} Prints`;
+          document.getElementById('pos-cash-display').innerText = `Rs. ${s.cashCollected.toFixed(2)}`;
+        }
+      } catch (err) {
+        console.warn('POS stats fetch error:', err);
+      }
+    }
+
+    let currentLicenseStatus = null;
+
+    async function loadLicenseStatus() {
+      try {
+        const res = await fetch('http://127.0.0.1:8787/api/license/status');
+        const data = await res.json();
+        if (data.success) {
+          currentLicenseStatus = data.status;
+          const label = document.getElementById('license-status-label');
+          if (data.status.isActivated) {
+            label.innerText = '🔑 Lifetime License: Active';
+            label.style.color = 'var(--status-green)';
+          } else {
+            label.innerText = '⚠️ Trial / Click to Activate';
+            label.style.color = 'var(--status-amber)';
+          }
+        }
+      } catch (err) {
+        console.warn('License status check error:', err);
+      }
+    }
+
+    async function promptLicenseActivation() {
+      if (!currentLicenseStatus) return;
+      const msg = `Machine Code: ${currentLicenseStatus.machineCode}\n\nStatus: ${currentLicenseStatus.isActivated ? 'LIFETIME ACTIVATED' : 'TRIAL'}\n\nEnter License Key to Activate:`;
+      const key = prompt(msg, currentLicenseStatus.licenseKey || '');
+      if (key) {
+        try {
+          const res = await fetch('http://127.0.0.1:8787/api/license/activate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ licenseKey: key.trim() }),
+          });
+          const data = await res.json();
+          alert(data.message || data.error);
+          loadLicenseStatus();
+        } catch (err) {
+          alert('Activation error: ' + err.message);
+        }
+      }
+    }
+
+    async function triggerAutoPurge() {
+      if (!confirm('Purge all customer uploaded documents older than 12 hours?')) return;
+      try {
+        const res = await fetch('http://127.0.0.1:8787/api/maintenance/purge', { method: 'POST' });
+        const data = await res.json();
+        alert(data.message);
+      } catch (err) {
+        alert('Purge error: ' + err.message);
+      }
+    }
+
+    // ==========================================
+    // PRICING SETTINGS MODAL CONTROLLER
+    // ==========================================
+    async function openPricingModal() {
+      try {
+        const res = await fetch('http://127.0.0.1:8787/api/settings');
+        const s = await res.json();
+        document.getElementById('set-shop-name').value = s.shop_name || '';
+        document.getElementById('set-phone').value = s.contact_phone || '';
+        document.getElementById('set-rate-a4-bw').value = s.rate_a4_bw || 6;
+        document.getElementById('set-rate-a4-color').value = s.rate_a4_color || 20;
+        document.getElementById('set-rate-legal-bw').value = s.rate_legal_bw || 8;
+        document.getElementById('set-rate-legal-color').value = s.rate_legal_color || 25;
+        document.getElementById('set-rate-a3-bw').value = s.rate_a3_bw || 15;
+        document.getElementById('set-rate-a3-color').value = s.rate_a3_color || 40;
+        document.getElementById('set-duplex-discount').value = s.duplex_discount_percent || 0;
+        document.getElementById('set-purge-hours').value = s.auto_purge_hours || 12;
+
+        document.getElementById('pricing-modal').classList.add('active');
+      } catch (err) {
+        alert('Failed to load settings: ' + err.message);
+      }
+    }
+
+    function closePricingModal() {
+      document.getElementById('pricing-modal').classList.remove('active');
+    }
+
+    async function savePricingSettings() {
+      try {
+        const body = {
+          shop_name: document.getElementById('set-shop-name').value.trim(),
+          contact_phone: document.getElementById('set-phone').value.trim(),
+          rate_a4_bw: parseFloat(document.getElementById('set-rate-a4-bw').value) || 6,
+          rate_a4_color: parseFloat(document.getElementById('set-rate-a4-color').value) || 20,
+          rate_legal_bw: parseFloat(document.getElementById('set-rate-legal-bw').value) || 8,
+          rate_legal_color: parseFloat(document.getElementById('set-rate-legal-color').value) || 25,
+          rate_a3_bw: parseFloat(document.getElementById('set-rate-a3-bw').value) || 15,
+          rate_a3_color: parseFloat(document.getElementById('set-rate-a3-color').value) || 40,
+          duplex_discount_percent: parseFloat(document.getElementById('set-duplex-discount').value) || 0,
+          auto_purge_hours: parseInt(document.getElementById('set-purge-hours').value) || 12,
+        };
+
+        const res = await fetch('http://127.0.0.1:8787/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('✅ Pricing & Shop Settings Saved Successfully!');
+          closePricingModal();
+          checkHealth();
+        } else {
+          alert('Error: ' + data.error);
+        }
+      } catch (err) {
+        alert('Save error: ' + err.message);
+      }
+    }
+
+    // ==========================================
+    // DOCUMENT PREVIEW, ROTATE, DOWNLOAD & CTRL+V PASTE
+    // ==========================================
+    let currentModalJobId = null;
+    let currentModalFiles = [];
+    let currentActiveFileIndex = 0;
+
+    async function openDocModal(jobId) {
+      currentModalJobId = jobId;
+      const modal = document.getElementById('doc-modal');
+      const previewContainer = document.getElementById('doc-preview-container');
+      previewContainer.innerHTML = '<div style="color: var(--text-muted); font-size: 13px;">Loading Document...</div>';
+      modal.classList.add('active');
+
+      try {
+        const res = await fetch(`http://127.0.0.1:8787/api/jobs/id/${jobId}`);
+        const data = await res.json();
+        if (!data.success || !data.files || data.files.length === 0) {
+          previewContainer.innerHTML = '<div style="color: #EF4444; font-size: 13px;">No files found for this order.</div>';
+          return;
+        }
+
+        currentModalFiles = data.files;
+        currentActiveFileIndex = 0;
+        document.getElementById('doc-modal-token').innerText = `Order Token: ${data.job.job_token} (Job #${data.job.id})`;
+        displayActiveFile();
+      } catch (err) {
+        previewContainer.innerHTML = `<div style="color: #EF4444; font-size: 13px;">Error: ${err.message}</div>`;
+      }
+    }
+
+    function closeDocModal() {
+      document.getElementById('doc-modal').classList.remove('active');
+      currentModalJobId = null;
+      currentModalFiles = [];
+      const previewContainer = document.getElementById('doc-preview-container');
+      previewContainer.innerHTML = '';
+    }
+
+    let isCropMode = false;
+    let cropBoxState = { x: 40, y: 40, w: 200, h: 200 };
+    let dragMode = null; // 'move', 'tl', 'tr', 'bl', 'br'
+    let startMouse = { x: 0, y: 0 };
+    let startBox = { x: 0, y: 0, w: 0, h: 0 };
+
+    let lastPdfRangeTyped = '';
+
+    function displayActiveFile(keepPdfBoxOpen = false) {
+      if (!currentModalFiles || currentModalFiles.length === 0) return;
+      const file = currentModalFiles[currentActiveFileIndex];
+      const previewContainer = document.getElementById('doc-preview-container');
+
+      document.getElementById('doc-modal-filename').innerText = `File: ${file.original_filename} (${(file.file_size_bytes / 1024).toFixed(1)} KB) · Page Count: ${file.page_count}`;
+      document.getElementById('doc-page-info').innerText = `Pages: ${file.page_count}`;
+
+      cancelCrop();
+
+      const ext = (file.original_filename.split('.').pop() || '').toLowerCase();
+      const isImage = ['png', 'jpg', 'jpeg', 'webp'].includes(ext);
+      const isPdf = ext === 'pdf';
+
+      // Show/hide Crop button only for images
+      document.getElementById('btn-toggle-crop').style.display = isImage ? 'inline-flex' : 'none';
+      // Show/hide PDF page selection button only for PDFs
+      document.getElementById('btn-pdf-pages-toggle').style.display = isPdf ? 'inline-flex' : 'none';
+      
+      const pdfBox = document.getElementById('pdf-pages-box');
+      if (keepPdfBoxOpen && isPdf) {
+        pdfBox.style.display = 'flex';
+        const input = document.getElementById('pdf-range-input');
+        if (input) {
+          input.disabled = false;
+          input.readOnly = false;
+          input.value = lastPdfRangeTyped;
+        }
+      } else {
+        pdfBox.style.display = 'none';
+      }
+
+      // Use direct file-by-id URL
+      const fileUrl = `http://127.0.0.1:8787/api/editor/file/by-id/${file.id}?t=${Date.now()}`;
+
+      if (isPdf) {
+        // Embed PDF
+        previewContainer.innerHTML = `<iframe id="pdf-preview-iframe" src="${fileUrl}#view=FitH&toolbar=1&navpanes=1" title="Document Preview" style="width: 100%; height: 100%; border: none;"></iframe>`;
+      } else {
+        previewContainer.innerHTML = `
+          <div id="crop-canvas-wrapper">
+            <img id="editor-source-img" src="${fileUrl}" alt="Preview" />
+            <div id="crop-box">
+              <div class="crop-grid-line" style="top: 33.33%; left: 0; right: 0; height: 1px;"></div>
+              <div class="crop-grid-line" style="top: 66.66%; left: 0; right: 0; height: 1px;"></div>
+              <div class="crop-grid-line" style="left: 33.33%; top: 0; bottom: 0; width: 1px;"></div>
+              <div class="crop-grid-line" style="left: 66.66%; top: 0; bottom: 0; width: 1px;"></div>
+              <div class="crop-handle tl" data-handle="tl"></div>
+              <div class="crop-handle tr" data-handle="tr"></div>
+              <div class="crop-handle bl" data-handle="bl"></div>
+              <div class="crop-handle br" data-handle="br"></div>
+              <div class="crop-badge-size" id="crop-badge-size">200 × 200</div>
+            </div>
+          </div>
+        `;
+
+        const img = document.getElementById('editor-source-img');
+        img.onload = () => {
+          initCropHandlers();
+        };
+      }
+    }
+
+    function togglePdfPageRangeBox() {
+      const box = document.getElementById('pdf-pages-box');
+      if (box.style.display === 'none' || !box.style.display) {
+        box.style.display = 'flex';
+        setTimeout(() => {
+          const input = document.getElementById('pdf-range-input');
+          if (input) {
+            input.focus();
+            input.select();
+          }
+        }, 50);
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function promptPdfRange() {
+      const current = document.getElementById('pdf-range-input').value || '';
+      const val = prompt('Print karne ke liye page numbers likhein (e.g. 1-10 ya 1,4,6 ya 1):', current);
+      if (val !== null && val.trim() !== '') {
+        document.getElementById('pdf-range-input').value = val.trim();
+        applyPdfPageSlice();
+      }
+    }
+
+    async function applyPdfPageSlice() {
+      if (!currentModalFiles || currentModalFiles.length === 0) return;
+      const file = currentModalFiles[currentActiveFileIndex];
+      const inputEl = document.getElementById('pdf-range-input');
+      const range = (inputEl.value || '').trim();
+
+      if (!range) {
+        alert('Baraye meharbani page numbers likhein (e.g. 1-10 ya 1,4,6 ya 1)');
+        return;
+      }
+
+      lastPdfRangeTyped = range;
+      const btn = document.getElementById('btn-slice-action');
+      const statusBadge = document.getElementById('pdf-slice-status-badge');
+      if (btn) btn.innerText = '⏳ Slicing...';
+
+      try {
+        const res = await fetch('http://127.0.0.1:8787/api/editor/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fileId: file.id,
+            pageRange: range,
+          }),
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          // Refresh file record & job details
+          const jobRes = await fetch(`http://127.0.0.1:8787/api/jobs/id/${currentModalJobId}`);
+          const jobData = await jobRes.json();
+          if (jobData.success && jobData.files) {
+            currentModalFiles = jobData.files;
+            document.getElementById('doc-modal-token').innerText = `Order Token: ${jobData.job.job_token} (Job #${jobData.job.id}) · Total: Rs. ${Number(jobData.job.total_amount).toFixed(2)}`;
+            displayActiveFile(true); // Keep box open
+          }
+
+          // Show smooth inline badge with updated page count & bill
+          if (statusBadge) {
+            const billText = (jobData && jobData.job) ? ` · Naya Bill: Rs. ${Number(jobData.job.total_amount).toFixed(2)}` : '';
+            statusBadge.innerText = `✅ Sliced Successfully: Sliced pages = ${data.pageCount}${billText}`;
+            statusBadge.style.display = 'block';
+            setTimeout(() => { if (statusBadge) statusBadge.style.display = 'none'; }, 5000);
+          }
+
+          // Immediately refocus the input field for next typing
+          setTimeout(() => {
+            const inp = document.getElementById('pdf-range-input');
+            if (inp) {
+              inp.focus();
+              inp.select();
+            }
+          }, 150);
+
+          loadJobs();
+          loadPosStats();
+        } else {
+          alert('Slice error: ' + (data.error || 'Failed'));
+        }
+      } catch (err) {
+        alert('Page selection error: ' + err.message);
+      } finally {
+        if (btn) btn.innerText = '✓ Slice & Update Order';
+      }
+    }
+
+    async function resetPdfPages() {
+      document.getElementById('pdf-range-input').value = 'all';
+      applyPdfPageSlice();
+    }
+
+    function toggleCropMode() {
+      isCropMode = !isCropMode;
+      const cropBox = document.getElementById('crop-box');
+      const btnToggle = document.getElementById('btn-toggle-crop');
+      const btnApply = document.getElementById('btn-apply-crop');
+      const btnCancel = document.getElementById('btn-cancel-crop');
+      const img = document.getElementById('editor-source-img');
+
+      if (isCropMode && cropBox && img) {
+        cropBox.style.display = 'block';
+        btnToggle.style.display = 'none';
+        btnApply.style.display = 'inline-flex';
+        btnCancel.style.display = 'inline-flex';
+
+        // Set default box to 80% of current image display size
+        const dispW = img.clientWidth;
+        const dispH = img.clientHeight;
+        cropBoxState = {
+          x: Math.round(dispW * 0.1),
+          y: Math.round(dispH * 0.1),
+          w: Math.round(dispW * 0.8),
+          h: Math.round(dispH * 0.8)
+        };
+        updateCropBoxDom();
+      } else {
+        cancelCrop();
+      }
+    }
+
+    function cancelCrop() {
+      isCropMode = false;
+      const cropBox = document.getElementById('crop-box');
+      if (cropBox) cropBox.style.display = 'none';
+      const btnToggle = document.getElementById('btn-toggle-crop');
+      const btnApply = document.getElementById('btn-apply-crop');
+      const btnCancel = document.getElementById('btn-cancel-crop');
+      if (btnToggle) btnToggle.style.display = 'inline-flex';
+      if (btnApply) btnApply.style.display = 'none';
+      if (btnCancel) btnCancel.style.display = 'none';
+    }
+
+    function updateCropBoxDom() {
+      const cropBox = document.getElementById('crop-box');
+      const badge = document.getElementById('crop-badge-size');
+      if (!cropBox) return;
+
+      cropBox.style.left = `${cropBoxState.x}px`;
+      cropBox.style.top = `${cropBoxState.y}px`;
+      cropBox.style.width = `${cropBoxState.w}px`;
+      cropBox.style.height = `${cropBoxState.h}px`;
+
+      if (badge) {
+        badge.innerText = `${Math.round(cropBoxState.w)} × ${Math.round(cropBoxState.h)}`;
+      }
+    }
+
+    function initCropHandlers() {
+      const cropBox = document.getElementById('crop-box');
+      const wrapper = document.getElementById('crop-canvas-wrapper');
+      if (!cropBox || !wrapper) return;
+
+      cropBox.onmousedown = (e) => {
+        if (!isCropMode) return;
+        e.stopPropagation();
+        e.preventDefault();
+
+        if (e.target.dataset.handle) {
+          dragMode = e.target.dataset.handle;
+        } else {
+          dragMode = 'move';
+        }
+
+        startMouse = { x: e.clientX, y: e.clientY };
+        startBox = { ...cropBoxState };
+
+        window.onmousemove = onCropMouseMove;
+        window.onmouseup = onCropMouseUp;
+      };
+    }
+
+    function onCropMouseMove(e) {
+      if (!dragMode) return;
+      const dx = e.clientX - startMouse.x;
+      const dy = e.clientY - startMouse.y;
+      const img = document.getElementById('editor-source-img');
+      if (!img) return;
+
+      const maxW = img.clientWidth;
+      const maxH = img.clientHeight;
+
+      if (dragMode === 'move') {
+        cropBoxState.x = Math.max(0, Math.min(startBox.x + dx, maxW - cropBoxState.w));
+        cropBoxState.y = Math.max(0, Math.min(startBox.y + dy, maxH - cropBoxState.h));
+      } else if (dragMode === 'br') {
+        cropBoxState.w = Math.max(30, Math.min(startBox.w + dx, maxW - cropBoxState.x));
+        cropBoxState.h = Math.max(30, Math.min(startBox.h + dy, maxH - cropBoxState.y));
+      } else if (dragMode === 'bl') {
+        const newW = Math.max(30, Math.min(startBox.w - dx, startBox.x + startBox.w));
+        cropBoxState.x = startBox.x + (startBox.w - newW);
+        cropBoxState.w = newW;
+        cropBoxState.h = Math.max(30, Math.min(startBox.h + dy, maxH - cropBoxState.y));
+      } else if (dragMode === 'tr') {
+        cropBoxState.w = Math.max(30, Math.min(startBox.w + dx, maxW - cropBoxState.x));
+        const newH = Math.max(30, Math.min(startBox.h - dy, startBox.y + startBox.h));
+        cropBoxState.y = startBox.y + (startBox.h - newH);
+        cropBoxState.h = newH;
+      } else if (dragMode === 'tl') {
+        const newW = Math.max(30, Math.min(startBox.w - dx, startBox.x + startBox.w));
+        cropBoxState.x = startBox.x + (startBox.w - newW);
+        cropBoxState.w = newW;
+        const newH = Math.max(30, Math.min(startBox.h - dy, startBox.y + startBox.h));
+        cropBoxState.y = startBox.y + (startBox.h - newH);
+        cropBoxState.h = newH;
+      }
+
+      updateCropBoxDom();
+    }
+
+    function onCropMouseUp() {
+      dragMode = null;
+      window.onmousemove = null;
+      window.onmouseup = null;
+    }
+
+    async function applyCrop() {
+      if (!currentModalFiles || currentModalFiles.length === 0) return;
+      const file = currentModalFiles[currentActiveFileIndex];
+      const img = document.getElementById('editor-source-img');
+      if (!img) return;
+
+      // Calculate scale from displayed image size to natural image size
+      const scaleX = img.naturalWidth / img.clientWidth;
+      const scaleY = img.naturalHeight / img.clientHeight;
+
+      const cropCoords = {
+        x: Math.round(cropBoxState.x * scaleX),
+        y: Math.round(cropBoxState.y * scaleY),
+        width: Math.round(cropBoxState.w * scaleX),
+        height: Math.round(cropBoxState.h * scaleY)
+      };
+
+      try {
+        const btnApply = document.getElementById('btn-apply-crop');
+        btnApply.innerText = '⏳ Cropping...';
+
+        const res = await fetch('http://127.0.0.1:8787/api/editor/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fileId: file.id,
+            crop: cropCoords
+          }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          openDocModal(currentModalJobId);
+        } else {
+          alert('Crop error: ' + (data.error || 'Failed'));
+        }
+      } catch (err) {
+        alert('Crop error: ' + err.message);
+      }
+    }
+
+    async function rotateModalDoc(deg) {
+      if (!currentModalFiles || currentModalFiles.length === 0) return;
+      const file = currentModalFiles[currentActiveFileIndex];
+
+      try {
+        const res = await fetch('http://127.0.0.1:8787/api/editor/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fileId: file.id,
+            rotate: deg,
+          }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          openDocModal(currentModalJobId);
+        } else {
+          alert('Rotation error: ' + (data.error || 'Failed'));
+        }
+      } catch (err) {
+        alert('Rotate error: ' + err.message);
+      }
+    }
+
+    function downloadCurrentDoc() {
+      if (!currentModalFiles || currentModalFiles.length === 0) return;
+      const file = currentModalFiles[currentActiveFileIndex];
+      const fileUrl = `http://127.0.0.1:8787/api/editor/file/by-id/${file.id}`;
+
+      const a = document.createElement('a');
+      a.href = fileUrl;
+      a.download = file.original_filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function printModalDoc() {
+      if (currentModalJobId) {
+        triggerPrint(currentModalJobId);
+      }
+    }
+
+    async function uploadReplacementFile(blobOrFile, filename) {
+      if (!currentModalFiles || currentModalFiles.length === 0) {
+        alert('Please open an order preview first.');
+        return;
+      }
+      const file = currentModalFiles[currentActiveFileIndex];
+      const formData = new FormData();
+      formData.append('file', blobOrFile, filename || 'updated_doc.pdf');
+
+      const dropZone = document.getElementById('paste-drop-zone');
+      dropZone.style.borderColor = 'var(--accent)';
+      dropZone.innerText = '⏳ Uploading & Updating Order...';
+
+      try {
+        const res = await fetch(`http://127.0.0.1:8787/api/editor/replace/${file.id}`, {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('✅ File updated successfully! New page count: ' + data.pageCount);
+          openDocModal(currentModalJobId);
+          loadJobs();
+        } else {
+          alert('Failed to replace file: ' + data.error);
+        }
+      } catch (err) {
+        alert('Upload error: ' + err.message);
+      } finally {
+        dropZone.style.borderColor = 'var(--border)';
+        dropZone.innerHTML = `
+          <div style="font-size: 18px; margin-bottom: 4px;">📋 Updated Document Lagayein / Paste Karein</div>
+          <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">
+            PC me edit kar ke yahan <strong>Ctrl + V</strong> dabayein ya file select karein. Yeh ticket me replace ho jayega!
+          </div>
+          <input type="file" id="modal-file-replace-input" style="display: none;" onchange="handleModalFileSelect(event)" accept=".pdf,.png,.jpg,.jpeg" />
+          <button class="btn-tool" style="margin: 0 auto;" onclick="document.getElementById('modal-file-replace-input').click()">
+            📁 PC Se File Select Karein
+          </button>
+        `;
+      }
+    }
+
+    function handleModalFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (file) {
+        uploadReplacementFile(file, file.name);
+      }
+    }
+
+    // Global Paste (Ctrl+V) listener
+    window.addEventListener('paste', (e) => {
+      const modal = document.getElementById('doc-modal');
+      if (!modal.classList.contains('active')) return;
+
+      const clipboardData = e.clipboardData;
+      if (!clipboardData) return;
+
+      // 1. Check if files in clipboard
+      if (clipboardData.files && clipboardData.files.length > 0) {
+        e.preventDefault();
+        const file = clipboardData.files[0];
+        uploadReplacementFile(file, file.name);
+        return;
+      }
+
+      // 2. Check clipboard items for image/blob
+      const items = clipboardData.items;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].kind === 'file') {
+          e.preventDefault();
+          const blob = items[i].getAsFile();
+          const ext = blob.type.includes('png') ? 'png' : blob.type.includes('jpeg') ? 'jpg' : 'pdf';
+          uploadReplacementFile(blob, `pasted_${Date.now()}.${ext}`);
+          return;
+        }
+      }
+    });
+
+    checkHealth();
+    loadJobs();
+    loadPrinters();
+    loadPosStats();
+    loadLicenseStatus();
+    initWebSocket();
+    setInterval(checkHealth, 5000);
+    setInterval(loadJobs, 2000); // 2s fallback sync so phone uploads never lag even if WS pauses
+    setInterval(loadPosStats, 5000);
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BitLyt Print — Customer Upload Portal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+    :root {
+      --canvas: #FBF9F5;
+      --surface: #FFFFFF;
+      --card-tint: #F4EFEA;
+      --border: #EAE3D9;
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #A1A1AA;
+      --accent: #8C704F;
+      --accent-hover: #785E40;
+      --accent-light: #F5EFEB;
+      --status-green: #10B981;
+      --status-amber: #F59E0B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 90px;
+    }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--text-primary);
+      color: var(--surface);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .wifi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      background-color: var(--status-green);
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Main Container */
+    main {
+      padding: 16px;
+      max-width: 540px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Notice Banner */
+    .notice-banner {
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      background: var(--card-tint);
+      border: 2px dashed var(--border);
+      border-radius: 18px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .dropzone-icon {
+      width: 52px;
+      height: 52px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      margin: 0 auto 14px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .dropzone-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .dropzone-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .dropzone-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: var(--text-muted);
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    /* Uploaded Files Section */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .file-ext-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .file-info-text {
+      overflow: hidden;
+    }
+
+    .file-name {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+      margin-bottom: 2px;
+    }
+
+    .file-details {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .page-badge {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+    }
+
+    /* Action Buttons on File Card */
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-edit-tool {
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .page-range-input {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      width: 90px;
+      background: var(--surface);
+      color: var(--text-primary);
+    }
+
+    /* Crop Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .crop-viewport {
+      background: #18181B;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+      max-height: 380px;
+      position: relative;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #crop-wrapper {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+    }
+
+    #crop-preview-img {
+      max-width: 100%;
+      max-height: 360px;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    #phone-crop-box {
+      position: absolute;
+      border: 2px solid #3B82F6;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+      touch-action: none;
+      box-sizing: border-box;
+      cursor: move;
+    }
+
+    .phone-handle {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background: #3B82F6;
+      border: 2px solid #FFFFFF;
+      border-radius: 4px;
+      touch-action: none;
+    }
+
+    .phone-handle.tl { top: -10px; left: -10px; }
+    .phone-handle.tr { top: -10px; right: -10px; }
+    .phone-handle.bl { bottom: -10px; left: -10px; }
+    .phone-handle.br { bottom: -10px; right: -10px; }
+
+    .crop-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .crop-grid-h {
+      position: absolute;
+      left: 0; right: 0;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .crop-grid-v {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .crop-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toolbar-btn {
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .toolbar-btn.active {
+      background: #3B82F6;
+      color: #FFFFFF;
+      border-color: #3B82F6;
+    }
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Print Preferences Card */
+    .pref-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pref-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pref-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toggle-btn {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--text-primary);
+      color: var(--surface);
+      border-color: var(--text-primary);
+    }
+
+    .copies-counter {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-counter {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .counter-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      min-width: 32px;
+      text-align: center;
+    }
+
+    /* Sticky Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.04);
+      z-index: 50;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .price-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .price-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .price-amount {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .btn-submit {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(140, 112, 79, 0.25);
+      transition: background 0.15s ease;
+    }
+
+    .btn-submit:disabled {
+      background: var(--text-muted);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Loading overlay */
+    .loading-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 0.8s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="brand-group">
+      <div class="brand-icon">B</div>
+      <div class="brand-name">BitLyt Print</div>
+    </div>
+    <div class="wifi-pill">
+      <span class="pulse-dot"></span>
+      <span>Shop Wi-Fi LAN</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Success Token View -->
+    <div id="token-success-view" style="display: none; background: var(--surface); border: 2px solid var(--border); border-radius: 24px; padding: 32px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.04);">
+      <div style="width: 56px; height: 56px; background: #ECFDF5; color: #10B981; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px auto;">✓</div>
+      <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">Print Job Submitted!</h2>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">Aapka document shopkeeper ke computer par receive ho chuka hai.</p>
+
+      <div style="background: var(--card-tint); border: 1px dashed var(--accent); border-radius: 16px; padding: 20px; margin-bottom: 24px;">
+        <div style="font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">Aapka Token Number</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 40px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.04em;" id="token-badge-display">#A-01</div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 600; margin-top: 8px;">
+          <span class="pulse-dot"></span>
+          <span id="order-status-pill">Desktop Queue Me Hai</span>
+        </div>
+      </div>
+
+      <div style="background: var(--canvas); border-radius: 12px; padding: 14px; text-align: left; font-size: 13px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 6px;">
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: var(--text-secondary);">Total Prints:</span>
+          <strong id="summary-prints">-</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: var(--text-secondary);">Printing Mode:</span>
+          <strong id="summary-mode">-</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: var(--text-secondary);">Paper & Sides:</span>
+          <strong id="summary-paper">-</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 6px; margin-top: 4px; font-size: 15px;">
+          <span>Payable Cash:</span>
+          <strong style="color: var(--accent); font-family: 'JetBrains Mono', monospace;" id="summary-cash">Rs. 0.00</strong>
+        </div>
+      </div>
+
+      <button class="btn-submit" style="width: 100%; justify-content: center; margin-bottom: 12px;" onclick="resetPortalForNewOrder()">
+        <span>+ Naya Document Print Karein</span>
+      </button>
+      <div style="font-size: 12px; color: var(--text-muted);">Counter par apna Token bata kar cash ada karein.</div>
+    </div>
+
+    <!-- Upload Flow Container -->
+    <div id="upload-flow-container">
+      <!-- Notice -->
+      <div class="notice-banner">
+      <span>⚡</span>
+      <div><strong>Direct Offline Print:</strong> Aapka file dukan ke PC par direct transfer hoga aur print ke baad auto-delete ho jayega.</div>
+    </div>
+
+    <!-- Dropzone -->
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+      <div class="dropzone-icon">📄</div>
+      <h2 class="dropzone-title">Document Upload Karein</h2>
+      <p class="dropzone-subtitle">Tap karke file select karein ya yahan drop karein</p>
+      <div class="dropzone-badge">PDF, JPG, PNG, CNIC (Max 50MB)</div>
+      <input type="file" id="file-input" multiple accept=".pdf,.jpg,.jpeg,.png,.webp">
+    </div>
+
+    <!-- Uploaded Files Section -->
+    <div id="files-section" style="display: none;">
+      <div class="section-title">Aapki Uploaded Files (<span id="file-count">0</span>)</div>
+      <div class="file-list" id="file-list"></div>
+    </div>
+
+    <!-- Print Options Section -->
+    <div class="pref-card" id="pref-card" style="display: none;">
+      <div class="pref-row">
+        <label class="pref-label">Color Mode</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="btn-bw" onclick="setMode('bw')">Black & White (Rs. <span id="rate-bw-display">5</span>)</button>
+          <button class="toggle-btn" id="btn-color" onclick="setMode('color')">Full Color (Rs. <span id="rate-color-display">20</span>)</button>
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <label class="pref-label">Paper Size</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="btn-a4" onclick="setPaper('A4')">A4 Normal</button>
+          <button class="toggle-btn" id="btn-legal" onclick="setPaper('Legal')">Legal / Stamp</button>
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <label class="pref-label">Printing Sides</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="btn-single" onclick="setDuplex(false)">Single-Sided</button>
+          <button class="toggle-btn" id="btn-duplex" onclick="setDuplex(true)">Back-to-Back (Duplex)</button>
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <label class="pref-label">Copies</label>
+        <div class="copies-counter">
+          <button class="btn-counter" onclick="changeCopies(-1)">-</button>
+          <span class="counter-value" id="copies-count">1</span>
+          <button class="btn-counter" onclick="changeCopies(1)">+</button>
+        </div>
+      </div>
+    </div>
+    </div> <!-- /upload-flow-container -->
+  </main>
+
+  <!-- Crop & Rotate Modal -->
+  <div class="modal-backdrop" id="crop-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">✂️ Crop & Rotate Document</h3>
+        <button class="btn-delete" onclick="closeCropModal()">✕</button>
+      </div>
+
+      <div class="crop-viewport" id="phone-crop-viewport">
+        <div id="crop-wrapper">
+          <img id="crop-preview-img" src="" alt="Crop Preview" />
+          <div id="phone-crop-box" style="display: none;">
+            <div class="crop-grid">
+              <div class="crop-grid-h" style="top: 33.33%;"></div>
+              <div class="crop-grid-h" style="top: 66.66%;"></div>
+              <div class="crop-grid-v" style="left: 33.33%;"></div>
+              <div class="crop-grid-v" style="left: 66.66%;"></div>
+            </div>
+            <div class="phone-handle tl" data-handle="tl"></div>
+            <div class="phone-handle tr" data-handle="tr"></div>
+            <div class="phone-handle bl" data-handle="bl"></div>
+            <div class="phone-handle br" data-handle="br"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="crop-toolbar">
+        <button class="toolbar-btn" onclick="rotateCurrent(90)">↺ Rotate 90°</button>
+        <button class="toolbar-btn" id="btn-custom-crop" onclick="toggleCustomCrop()">✂️ Custom Crop</button>
+        <button class="toolbar-btn" onclick="setCropRatio('cnic')">🪪 CNIC Card</button>
+        <button class="toolbar-btn" onclick="setCropRatio('free')">⬜ Full</button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeCropModal()">Cancel</button>
+        <button class="btn-primary" onclick="applyCropAndRotate()">Save & Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Bar -->
+  <div class="bottom-bar">
+    <div class="price-meta">
+      <span class="price-label">Total Bill</span>
+      <span class="price-amount" id="total-bill-display">Rs. 0.00</span>
+    </div>
+    <button class="btn-submit" id="btn-submit" disabled onclick="submitPrintOrder()">
+      <span id="btn-submit-text">Send to Queue</span>
+    </button>
+  </div>
+
+  <script>
+    let uploadedFiles = [];
+    let currentBatchId = null;
+    let selectedMode = 'bw';
+    let selectedPaper = 'A4';
+    let copies = 1;
+    let rates = { rate_a4_bw: 5.0, rate_a4_color: 20.0, rate_legal_bw: 7.0, rate_legal_color: 25.0 };
+
+    // Fetch Rates from Server
+    async function loadRates() {
+      try {
+        const res = await fetch('/api/settings');
+        if (res.ok) {
+          rates = await res.json();
+          document.getElementById('rate-bw-display').innerText = rates.rate_a4_bw;
+          document.getElementById('rate-color-display').innerText = rates.rate_a4_color;
+          calculateBill();
+        }
+      } catch (err) {
+        console.warn('Using default fallback rates');
+      }
+    }
+    loadRates();
+
+    // File Input & Drag Drop
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('file-input');
+
+    ['dragenter', 'dragover'].forEach(eName => {
+      dropzone.addEventListener(eName, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    });
+    ['dragleave', 'drop'].forEach(eName => {
+      dropzone.addEventListener(eName, (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); });
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) handleFiles(fileInput.files);
+    });
+
+    // Upload Handler
+    async function handleFiles(files) {
+      const formData = new FormData();
+      for (const f of files) {
+        formData.append('files', f);
+      }
+
+      const submitBtn = document.getElementById('btn-submit');
+      submitBtn.disabled = true;
+      document.getElementById('btn-submit-text').innerHTML = '<span class="loading-spinner"></span> Uploading...';
+
+      try {
+        const url = currentBatchId ? `/api/upload?batchId=${currentBatchId}` : '/api/upload';
+        const res = await fetch(url, { method: 'POST', body: formData });
+        const data = await res.json();
+
+        if (data.success) {
+          currentBatchId = data.batchId;
+          uploadedFiles.push(...data.files);
+          renderFileList();
+          calculateBill();
+        } else {
+          alert('Upload failed: ' + data.error);
+        }
+      } catch (err) {
+        alert('Upload error: ' + err.message);
+      } finally {
+        document.getElementById('btn-submit-text').innerText = 'Send to Queue';
+        fileInput.value = '';
+      }
+    }
+
+    function renderFileList() {
+      const listContainer = document.getElementById('file-list');
+      const section = document.getElementById('files-section');
+      const prefCard = document.getElementById('pref-card');
+
+      if (uploadedFiles.length === 0) {
+        section.style.display = 'none';
+        prefCard.style.display = 'none';
+        document.getElementById('btn-submit').disabled = true;
+        return;
+      }
+
+      section.style.display = 'block';
+      prefCard.style.display = 'flex';
+      document.getElementById('btn-submit').disabled = false;
+      document.getElementById('file-count').innerText = uploadedFiles.length;
+
+      listContainer.innerHTML = uploadedFiles.map((file, idx) => {
+        const sizeKb = Math.round(file.fileSizeBytes / 1024);
+        const sizeStr = sizeKb > 1024 ? (sizeKb / 1024).toFixed(1) + ' MB' : sizeKb + ' KB';
+        const icon = file.fileType === 'pdf' ? '📕' : '🖼️';
+        const activePages = file.selectedPageCount !== undefined ? file.selectedPageCount : file.pageCount;
+
+        const editControls = file.fileType === 'pdf' 
+          ? `<input type="text" class="page-range-input" placeholder="e.g. 1-3, 5" value="${file.pageRange || ''}" onchange="setPageRange(${idx}, this.value)" title="Specify page range, or leave blank for All">`
+          : `<button class="btn-edit-tool" onclick="openCropModal(${idx})">✂️ Crop & Rotate</button>`;
+
+        return `
+          <div class="file-card">
+            <div class="file-meta">
+              <div class="file-ext-icon">${icon}</div>
+              <div class="file-info-text">
+                <div class="file-name" title="${file.originalFilename}">${file.originalFilename}</div>
+                <div class="file-details">
+                  <span>${sizeStr}</span>
+                  <span>•</span>
+                  <span class="page-badge">${activePages} ${activePages === 1 ? 'Page' : 'Pages'}</span>
+                </div>
+              </div>
+            </div>
+            <div class="file-actions">
+              ${editControls}
+              <button class="btn-delete" onclick="removeFile(${idx})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Page Range Logic for PDFs
+    function setPageRange(index, rangeStr) {
+      const file = uploadedFiles[index];
+      file.pageRange = rangeStr.trim();
+
+      if (!file.pageRange) {
+        file.selectedPageCount = file.pageCount;
+      } else {
+        // Client-side quick calculation
+        const indices = new Set();
+        const parts = file.pageRange.split(',');
+        for (const p of parts) {
+          const clean = p.trim();
+          if (clean.includes('-')) {
+            const [s, e] = clean.split('-').map(Number);
+            if (!isNaN(s) && !isNaN(e)) {
+              for (let i = Math.max(1, s); i <= Math.min(file.pageCount, e); i++) indices.add(i);
+            }
+          } else {
+            const num = Number(clean);
+            if (!isNaN(num) && num >= 1 && num <= file.pageCount) indices.add(num);
+          }
+        }
+        file.selectedPageCount = indices.size > 0 ? indices.size : file.pageCount;
+      }
+
+      renderFileList();
+      calculateBill();
+    }
+
+    // Crop & Rotate Logic
+    let currentEditFileIndex = null;
+    let currentRotation = 0;
+    let phoneCropActive = false;
+    let phoneCropState = { x: 20, y: 20, w: 180, h: 180 };
+    let phoneDragMode = null;
+    let phoneStartTouch = { x: 0, y: 0 };
+    let phoneStartBox = { x: 0, y: 0, w: 0, h: 0 };
+
+    function openCropModal(index) {
+      currentEditFileIndex = index;
+      currentRotation = uploadedFiles[index].rotation || 0;
+      const file = uploadedFiles[index];
+
+      // Extract stored filename from storedPath
+      const storedFilename = file.storedPath ? file.storedPath.split(/[\\/]/).pop() : `raw_${file.originalFilename.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+
+      const img = document.getElementById('crop-preview-img');
+      img.src = `/api/editor/file/${file.batchId}/${encodeURIComponent(storedFilename)}?t=${Date.now()}`;
+      img.style.transform = `rotate(${currentRotation}deg)`;
+
+      // Automatically enable custom crop box when modal opens
+      phoneCropActive = true;
+      const box = document.getElementById('phone-crop-box');
+      box.style.display = 'block';
+      const btn = document.getElementById('btn-custom-crop');
+      if (btn) btn.classList.add('active');
+
+      img.onload = () => {
+        initPhoneCropHandlers();
+        const dispW = img.clientWidth || 260;
+        const dispH = img.clientHeight || 260;
+        phoneCropState = {
+          x: Math.round(dispW * 0.08),
+          y: Math.round(dispH * 0.08),
+          w: Math.round(dispW * 0.84),
+          h: Math.round(dispH * 0.84),
+        };
+        updatePhoneCropDom();
+      };
+
+      document.getElementById('crop-modal').classList.add('open');
+    }
+
+    function closeCropModal() {
+      document.getElementById('crop-modal').classList.remove('open');
+      currentEditFileIndex = null;
+      phoneCropActive = false;
+    }
+
+    function rotateCurrent(deg) {
+      currentRotation = (currentRotation + deg) % 360;
+      document.getElementById('crop-preview-img').style.transform = `rotate(${currentRotation}deg)`;
+    }
+
+    function toggleCustomCrop() {
+      phoneCropActive = !phoneCropActive;
+      const box = document.getElementById('phone-crop-box');
+      const btn = document.getElementById('btn-custom-crop');
+      const img = document.getElementById('crop-preview-img');
+
+      if (phoneCropActive && img) {
+        box.style.display = 'block';
+        btn.classList.add('active');
+        const dispW = img.clientWidth || 240;
+        const dispH = img.clientHeight || 240;
+        phoneCropState = {
+          x: Math.round(dispW * 0.1),
+          y: Math.round(dispH * 0.1),
+          w: Math.round(dispW * 0.8),
+          h: Math.round(dispH * 0.8),
+        };
+        updatePhoneCropDom();
+      } else {
+        box.style.display = 'none';
+        btn.classList.remove('active');
+      }
+    }
+
+    function setCropRatio(type) {
+      const img = document.getElementById('crop-preview-img');
+      const box = document.getElementById('phone-crop-box');
+      const btn = document.getElementById('btn-custom-crop');
+      if (!img) return;
+
+      phoneCropActive = true;
+      box.style.display = 'block';
+      btn.classList.add('active');
+
+      const dispW = img.clientWidth || 240;
+      const dispH = img.clientHeight || 240;
+
+      if (type === 'cnic') {
+        // CNIC ratio approx 1.58:1
+        const w = Math.round(dispW * 0.85);
+        const h = Math.round(w / 1.58);
+        phoneCropState = {
+          x: Math.round((dispW - w) / 2),
+          y: Math.round(Math.max(0, (dispH - h) / 2)),
+          w,
+          h: Math.min(h, dispH - 10),
+        };
+      } else {
+        // Free / full
+        phoneCropState = {
+          x: Math.round(dispW * 0.05),
+          y: Math.round(dispH * 0.05),
+          w: Math.round(dispW * 0.9),
+          h: Math.round(dispH * 0.9),
+        };
+      }
+      updatePhoneCropDom();
+    }
+
+    function updatePhoneCropDom() {
+      const box = document.getElementById('phone-crop-box');
+      if (!box) return;
+      box.style.left = `${phoneCropState.x}px`;
+      box.style.top = `${phoneCropState.y}px`;
+      box.style.width = `${phoneCropState.w}px`;
+      box.style.height = `${phoneCropState.h}px`;
+    }
+
+    function initPhoneCropHandlers() {
+      const box = document.getElementById('phone-crop-box');
+      if (!box) return;
+
+      const startAction = (clientX, clientY, handle) => {
+        phoneDragMode = handle || 'move';
+        phoneStartTouch = { x: clientX, y: clientY };
+        phoneStartBox = { ...phoneCropState };
+      };
+
+      // Mouse events
+      box.onmousedown = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        startAction(e.clientX, e.clientY, e.target.dataset.handle);
+        window.onmousemove = onPhoneCropMove;
+        window.onmouseup = onPhoneCropEnd;
+      };
+
+      // Touch events (Mobile phone)
+      box.ontouchstart = (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        e.stopPropagation();
+        e.preventDefault();
+        const t = e.touches[0];
+        startAction(t.clientX, t.clientY, e.target.dataset.handle);
+        window.ontouchmove = onPhoneTouchMove;
+        window.ontouchend = onPhoneCropEnd;
+      };
+    }
+
+    function handlePhoneMove(clientX, clientY) {
+      if (!phoneDragMode) return;
+      const dx = clientX - phoneStartTouch.x;
+      const dy = clientY - phoneStartTouch.y;
+      const img = document.getElementById('crop-preview-img');
+      if (!img) return;
+
+      const maxW = img.clientWidth;
+      const maxH = img.clientHeight;
+
+      if (phoneDragMode === 'move') {
+        phoneCropState.x = Math.max(0, Math.min(phoneStartBox.x + dx, maxW - phoneCropState.w));
+        phoneCropState.y = Math.max(0, Math.min(phoneStartBox.y + dy, maxH - phoneCropState.h));
+      } else if (phoneDragMode === 'br') {
+        phoneCropState.w = Math.max(40, Math.min(phoneStartBox.w + dx, maxW - phoneCropState.x));
+        phoneCropState.h = Math.max(40, Math.min(phoneStartBox.h + dy, maxH - phoneCropState.y));
+      } else if (phoneDragMode === 'bl') {
+        const newW = Math.max(40, Math.min(phoneStartBox.w - dx, phoneStartBox.x + phoneStartBox.w));
+        phoneCropState.x = phoneStartBox.x + (phoneStartBox.w - newW);
+        phoneCropState.w = newW;
+        phoneCropState.h = Math.max(40, Math.min(phoneStartBox.h + dy, maxH - phoneCropState.y));
+      } else if (phoneDragMode === 'tr') {
+        phoneCropState.w = Math.max(40, Math.min(phoneStartBox.w + dx, maxW - phoneCropState.x));
+        const newH = Math.max(40, Math.min(phoneStartBox.h - dy, phoneStartBox.y + phoneStartBox.h));
+        phoneCropState.y = phoneStartBox.y + (phoneStartBox.h - newH);
+        phoneCropState.h = newH;
+      } else if (phoneDragMode === 'tl') {
+        const newW = Math.max(40, Math.min(phoneStartBox.w - dx, phoneStartBox.x + phoneStartBox.w));
+        phoneCropState.x = phoneStartBox.x + (phoneStartBox.w - newW);
+        phoneCropState.w = newW;
+        const newH = Math.max(40, Math.min(phoneStartBox.h - dy, phoneStartBox.y + phoneStartBox.h));
+        phoneCropState.y = phoneStartBox.y + (phoneStartBox.h - newH);
+        phoneCropState.h = newH;
+      }
+
+      updatePhoneCropDom();
+    }
+
+    function onPhoneCropMove(e) {
+      handlePhoneMove(e.clientX, e.clientY);
+    }
+
+    function onPhoneTouchMove(e) {
+      if (e.touches && e.touches[0]) {
+        e.preventDefault();
+        handlePhoneMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }
+
+    function onPhoneCropEnd() {
+      phoneDragMode = null;
+      window.onmousemove = null;
+      window.onmouseup = null;
+      window.ontouchmove = null;
+      window.ontouchend = null;
+    }
+
+    async function applyCropAndRotate() {
+      if (currentEditFileIndex === null) return;
+      const file = uploadedFiles[currentEditFileIndex];
+      file.rotation = currentRotation;
+
+      const storedFilename = file.storedPath ? file.storedPath.split(/[\\/]/).pop() : `raw_${file.originalFilename.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+
+      // Calculate crop coordinates relative to natural image dimensions
+      let cropCoords = undefined;
+      const img = document.getElementById('crop-preview-img');
+      if (phoneCropActive && img && img.naturalWidth && img.clientWidth) {
+        const scaleX = img.naturalWidth / img.clientWidth;
+        const scaleY = img.naturalHeight / img.clientHeight;
+        cropCoords = {
+          x: Math.round(phoneCropState.x * scaleX),
+          y: Math.round(phoneCropState.y * scaleY),
+          width: Math.round(phoneCropState.w * scaleX),
+          height: Math.round(phoneCropState.h * scaleY),
+        };
+      }
+
+      try {
+        // Send to backend editor processor
+        const res = await fetch('/api/editor/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            batchId: file.batchId,
+            filename: storedFilename,
+            crop: cropCoords,
+            rotate: currentRotation,
+            paperSize: selectedPaper,
+          }),
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          file.processedPath = data.processedPath;
+          file.processedFilename = data.processedFilename;
+          closeCropModal();
+          alert('✅ Document Cropped, Rotated & Saved Successfully!');
+        } else {
+          alert('Processing failed: ' + (data.error || 'Failed'));
+        }
+      } catch (err) {
+        alert('Processing error: ' + err.message);
+      }
+    }
+
+    function removeFile(index) {
+      uploadedFiles.splice(index, 1);
+      renderFileList();
+      calculateBill();
+    }
+
+    function setMode(mode) {
+      selectedMode = mode;
+      document.getElementById('btn-bw').classList.toggle('active', mode === 'bw');
+      document.getElementById('btn-color').classList.toggle('active', mode === 'color');
+      calculateBill();
+    }
+
+    function setPaper(paper) {
+      selectedPaper = paper;
+      document.getElementById('btn-a4').classList.toggle('active', paper === 'A4');
+      document.getElementById('btn-legal').classList.toggle('active', paper === 'Legal');
+      calculateBill();
+    }
+
+    function changeCopies(delta) {
+      copies = Math.max(1, copies + delta);
+      document.getElementById('copies-count').innerText = copies;
+      calculateBill();
+    }
+
+    let isDuplex = false;
+
+    function setDuplex(val) {
+      isDuplex = val;
+      document.getElementById('btn-single').classList.toggle('active', !val);
+      document.getElementById('btn-duplex').classList.toggle('active', val);
+      calculateBill();
+    }
+
+    function calculateBill() {
+      const totalPages = uploadedFiles.reduce((acc, f) => {
+        const pages = f.selectedPageCount !== undefined ? f.selectedPageCount : f.pageCount;
+        return acc + pages;
+      }, 0);
+      let rate = rates.rate_a4_bw;
+
+      if (selectedPaper === 'A4') {
+        rate = selectedMode === 'bw' ? rates.rate_a4_bw : rates.rate_a4_color;
+      } else {
+        rate = selectedMode === 'bw' ? rates.rate_legal_bw : rates.rate_legal_color;
+      }
+
+      let subtotal = totalPages * copies * rate;
+      let discount = 0;
+      if (isDuplex && totalPages > 1 && rates.duplex_discount_percent) {
+        discount = subtotal * (rates.duplex_discount_percent / 100);
+      }
+      const total = Math.max(0, subtotal - discount);
+      document.getElementById('total-bill-display').innerText = `Rs. ${total.toFixed(2)}`;
+      return total;
+    }
+
+    async function submitPrintOrder() {
+      if (uploadedFiles.length === 0) return;
+
+      const submitBtn = document.getElementById('btn-submit');
+      submitBtn.disabled = true;
+      document.getElementById('btn-submit-text').innerHTML = '<span class="loading-spinner"></span> Submitting...';
+
+      try {
+        const payload = {
+          batchId: currentBatchId,
+          colorMode: selectedMode,
+          paperSize: selectedPaper,
+          copies: copies,
+          isDuplex: isDuplex,
+          paymentMethod: 'cash',
+          files: uploadedFiles.map(f => ({
+            originalFilename: f.originalFilename,
+            storedPath: f.storedPath,
+            processedPath: f.processedPath || null,
+            fileType: f.fileType,
+            pageCount: f.pageCount,
+            selectedPageCount: f.selectedPageCount,
+            pageRange: f.pageRange,
+            fileSizeBytes: f.fileSizeBytes,
+          })),
+        };
+
+        const res = await fetch('/api/jobs/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          // Render Token Screen
+          document.getElementById('upload-flow-container').style.display = 'none';
+          document.querySelector('.bottom-bar').style.display = 'none';
+          document.getElementById('token-success-view').style.display = 'block';
+
+          document.getElementById('token-badge-display').innerText = data.token;
+          document.getElementById('summary-prints').innerText = `${data.pricing.totalPrintSides} Prints (${data.pricing.totalDocumentPages} Pages × ${copies} Copy)`;
+          document.getElementById('summary-mode').innerText = selectedMode === 'bw' ? 'Black & White' : 'Full Color';
+          document.getElementById('summary-paper').innerText = `${selectedPaper} (${isDuplex ? 'Back-to-Back' : 'Single-Sided'})`;
+          document.getElementById('summary-cash').innerText = `Rs. ${data.pricing.totalAmount.toFixed(2)}`;
+
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          alert('Submission error: ' + data.error);
+          submitBtn.disabled = false;
+        }
+      } catch (err) {
+        alert('Connection error: ' + err.message);
+        submitBtn.disabled = false;
+      } finally {
+        document.getElementById('btn-submit-text').innerText = 'Send to Queue';
+      }
+    }
+
+    function resetPortalForNewOrder() {
+      uploadedFiles = [];
+      currentBatchId = null;
+      copies = 1;
+      document.getElementById('copies-count').innerText = 1;
+      document.getElementById('token-success-view').style.display = 'none';
+      document.getElementById('upload-flow-container').style.display = 'block';
+      document.querySelector('.bottom-bar').style.display = 'flex';
+      renderFileList();
+      calculateBill();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+import { FastifyPluginAsync } from "fastify";
+import fs from "fs";
+import path from "path";
+import { NetworkService } from "../services/network.js";
+import { QRCodeService } from "../services/qrcodeService.js";
+import { SettingsRepository } from "../database/repositories/settingsRepo.js";
+
+export const networkRoutes: FastifyPluginAsync = async (app) => {
+  // GET network information & generated Dual-QR data URLs
+  app.get("/api/network/info", async (request) => {
+    const query = request.query as { ssid?: string; password?: string };
+    const localIp = NetworkService.getPrimaryLocalIp();
+    const port = Number(process.env.PORT) || 8787;
+    const portalUrl = `http://${localIp}:${port}/portal`;
+
+    const shopSettings = SettingsRepository.getSettings();
+    const wifiSSID = query.ssid || shopSettings.shop_name || "BitLyt-Shop-WiFi";
+    const wifiPass = query.password || "12345678";
+
+    const wifiString = QRCodeService.formatWifiString(wifiSSID, wifiPass);
+    const wifiQRDataUrl = await QRCodeService.generateDataUrl(wifiString);
+    const portalQRDataUrl = await QRCodeService.generateDataUrl(portalUrl);
+
+    return {
+      success: true,
+      localIp,
+      port,
+      portalUrl,
+      wifi: {
+        ssid: wifiSSID,
+        password: wifiPass,
+        qrDataUrl: wifiQRDataUrl,
+      },
+      portal: {
+        url: portalUrl,
+        qrDataUrl: portalQRDataUrl,
+      },
+      allInterfaces: NetworkService.getAllInterfaces(),
+    };
+  });
+
+  // GET printable high-res Counter Standee HTML
+  app.get("/api/network/standee", async (request, reply) => {
+    const query = request.query as { ssid?: string; password?: string };
+    const localIp = NetworkService.getPrimaryLocalIp();
+    const port = Number(process.env.PORT) || 8787;
+    const portalUrl = `http://${localIp}:${port}/portal`;
+
+    const shopSettings = SettingsRepository.getSettings();
+    const wifiSSID = query.ssid || shopSettings.shop_name || "BitLyt-Shop-WiFi";
+    const wifiPass = query.password || "12345678";
+
+    const wifiString = QRCodeService.formatWifiString(wifiSSID, wifiPass);
+    const wifiQRDataUrl = await QRCodeService.generateDataUrl(wifiString);
+    const portalQRDataUrl = await QRCodeService.generateDataUrl(portalUrl);
+
+    const templatePath = path.resolve(process.cwd(), "server/templates/standee.html");
+    let html = fs.readFileSync(templatePath, "utf-8");
+
+    html = html
+      .replace(/{{SHOP_NAME}}/g, shopSettings.shop_name)
+      .replace(/{{WIFI_QR}}/g, wifiQRDataUrl)
+      .replace(/{{PORTAL_QR}}/g, portalQRDataUrl);
+
+    reply.type("text/html");
+    return html;
+  });
+};

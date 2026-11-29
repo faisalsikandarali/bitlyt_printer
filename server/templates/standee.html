@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BitLyt Print — Counter Standee</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap');
+
+    :root {
+      --canvas: #FBF9F5;
+      --surface: #FFFFFF;
+      --card-tint: #F4EFEA;
+      --border: #EAE3D9;
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --accent: #8C704F;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--canvas);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .standee-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 680px;
+      padding: 40px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+      text-align: center;
+      position: relative;
+    }
+
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .shop-title {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .tagline {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+    }
+
+    .qr-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .qr-box {
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .qr-badge {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--text-primary);
+      color: var(--surface);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .qr-img {
+      width: 190px;
+      height: 190px;
+      background: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 6px;
+      object-fit: contain;
+    }
+
+    .qr-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 14px;
+      margin-bottom: 4px;
+    }
+
+    .qr-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .instructions-box {
+      background: var(--card-tint);
+      border-radius: 14px;
+      padding: 16px 20px;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+
+    .instructions-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .steps li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      background: var(--accent);
+      color: #FFF;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .standee-footer {
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .no-print-bar {
+      margin-bottom: 16px;
+    }
+
+    .btn-print {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF;
+        padding: 0;
+      }
+      .no-print-bar {
+        display: none;
+      }
+      .standee-card {
+        border: 2px dashed #000;
+        box-shadow: none;
+        max-width: 100%;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div style="display:flex; flex-direction:column; align-items:center;">
+    <div class="no-print-bar">
+      <button class="btn-print" onclick="window.print()">🖨️ Print Counter Standee (A4 / A5)</button>
+    </div>
+
+    <div class="standee-card">
+      <div class="header-pill">⚡ Fast Offline Direct Print</div>
+      <h1 class="shop-title" id="shop-name-display">{{SHOP_NAME}}</h1>
+      <p class="tagline">WhatsApp aur USB ke baghair apna document direct print karein</p>
+
+      <div class="qr-container">
+        <!-- Step 1: Wi-Fi Auto-Connect -->
+        <div class="qr-box">
+          <div class="qr-badge">STEP 1</div>
+          <img class="qr-img" src="{{WIFI_QR}}" alt="Scan to connect Wi-Fi">
+          <div class="qr-title">Wi-Fi Connect Karein</div>
+          <div class="qr-desc">Scan karke dukan ke Wi-Fi se bina password likhe connect hon.</div>
+        </div>
+
+        <!-- Step 2: Print Upload Portal -->
+        <div class="qr-box">
+          <div class="qr-badge">STEP 2</div>
+          <img class="qr-img" src="{{PORTAL_QR}}" alt="Scan to upload files">
+          <div class="qr-title">Document Upload Karein</div>
+          <div class="qr-desc">Scan karke PDF, Image ya CNIC upload karein aur Token lein.</div>
+        </div>
+      </div>
+
+      <div class="instructions-box">
+        <div class="instructions-title">Aasan Tareeqa (3 Steps):</div>
+        <ul class="steps">
+          <li><span class="step-num">1</span> Pehle Step 1 wala QR scan karke shop Wi-Fi se connect hon.</li>
+          <li><span class="step-num">2</span> Phir Step 2 QR scan karein, apna file select karein aur crop/pages set karein.</li>
+          <li><span class="step-num">3</span> Screen par apna <strong>Token Number</strong> dekh kar counter se print collect karein.</li>
+        </ul>
+      </div>
+
+      <div class="standee-footer">
+        Powered by <strong>BitLyt Print</strong> · 100% Secure Local Network · No Internet Needed
+      </div>
+    </div>
+  </div>
+</body>
+</html>
