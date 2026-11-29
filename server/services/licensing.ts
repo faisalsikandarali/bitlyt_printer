@@ -45,7 +45,7 @@ const LICENSE_FILE = path.join(STORAGE_DIR, "license.json");
 const KEY_POOL_FILE = path.join(STORAGE_DIR, "key_pool.json");
 
 const TRIAL_DAYS = 3;
-const WHATSAPP_NUMBER = "923001234567"; // Change to your actual number
+const WHATSAPP_NUMBER = "923298938213"; // BitLyt Official Support & License Activation
 const WHATSAPP_MSG = encodeURIComponent(
   "Assalam o Alaikum! BitLyt Print activate karna chahta hoon. Mera Machine Code hai: "
 );

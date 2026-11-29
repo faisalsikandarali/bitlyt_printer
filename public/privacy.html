@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BitLyt Print — Privacy Policy & Data Security</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+    
+    :root {
+      --canvas: #FBF9F5;
+      --surface: #FFFFFF;
+      --card-tint: #F4EFEA;
+      --border: #EAE3D9;
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --accent: #8C704F;
+      --status-green: #10B981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--canvas);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding: 32px 20px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { font-size: 14px; color: var(--text-secondary); }
+
+    .badge-lan {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 28px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    p, li { font-size: 14px; color: var(--text-secondary); margin-bottom: 12px; }
+    ul { padding-left: 20px; margin-bottom: 16px; }
+
+    .highlight-card {
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .support-box {
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      margin-top: 36px;
+    }
+
+    .btn-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 12px 28px;
+      border-radius: 999px;
+      text-decoration: none;
+      margin-top: 14px;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.3);
+      transition: background 0.15s ease;
+    }
+    .btn-whatsapp:hover { background: #15803D; }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img class="brand-icon" src="/public/icon-64.png" alt="BitLyt Print" onerror="this.style.display='none'">
+      <div>
+        <h1>BitLyt Print — Privacy Policy & Terms</h1>
+        <div class="subtitle">Official Privacy & Offline Security Standard · Version 1.0 (2026)</div>
+      </div>
+    </div>
+
+    <div class="badge-lan">
+      <span>●</span> 100% Offline Local Network · Zero Cloud Tracking · No Third-Party Data Sharing
+    </div>
+
+    <div class="highlight-card">
+      <strong style="color: var(--text-primary); font-size: 15px;">🛡️ Hamara Bunyadi Usool (Our Core Promise):</strong>
+      <p style="margin-top: 6px; margin-bottom: 0;">
+        BitLyt Print ek mukammal offline system hai. Aapki aur aapke customers ki koi bhi file, image, CNIC card, ya sensitive document kisi internet server, cloud ya teesri party ke pas <strong>HARKIZ</strong> transfer nahi hoti. Tamam data counter ke computer aur mobile device ke darmian Wi-Fi router ke zariye direct transfer hota hai.
+      </p>
+    </div>
+
+    <h2>1. Data Collection & Processing (Kya Collect Hota Hai?)</h2>
+    <ul>
+      <li><strong>Uploaded Documents:</strong> Customer jo PDF, JPG, PNG ya CNIC document upload karta hai woh sirf print nikalne ke maqsad ke liye shopkeeper ke PC ki local hard disk (`storage/jobs/`) par temporary store hota hai.</li>
+      <li><strong>Order Tokens:</strong> Har print order ko track karne ke liye ek unique token (e.g. #A-01) generate hota hai jo counter par customer ko pehchan deta hai.</li>
+      <li><strong>Hardware Fingerprint:</strong> License activation ke liye system sirf computer ka hardware identifier (Motherboard UUID + Processor ID) encrypt kar ke machine code banata hai taake key lock ho sake. Koi personal ya private computer data read nahi kiya jata.</li>
+    </ul>
+
+    <h2>2. Auto-Purge & Deletion Policy (Files Ka Khatma)</h2>
+    <p>
+      Customer ki privacy ko mehfooz rakhne ke liye BitLyt Print software mein <strong>Automatic Purge Engine</strong> shamil hai:
+    </p>
+    <ul>
+      <li>Print nikalne ke baad dukan ke computer par purane documents 12 se 24 ghante mein automatically hard drive se permanently delete ho jate hain.</li>
+      <li>Shopkeeper jab chahe ek click par <strong>"🧹 Purge Expired Files"</strong> ya <strong>"🗑️ Reset Database"</strong> ke zariye tamam temporary files foran delete kar sakta hai.</li>
+    </ul>
+
+    <h2>3. Offline Guarantee (Zero Internet Required)</h2>
+    <p>
+      Is software ko run karne ya print lene ke liye active internet connection ki zaroorat nahi hoti. Local router ya hotspot ke zariye bina internet data packages ke bhi fast printing mukammal hoti hai.
+    </p>
+
+    <h2>4. 3-Day Free Trial & License Terms</h2>
+    <ul>
+      <li>Naye shopkeepers ko software ka mukammal <strong>3-Day Unrestricted Free Trial</strong> milta hai.</li>
+      <li>3 din mukammal hone par software activation screen dikhata hai.</li>
+      <li>Customer WhatsApp support par rabta kar ke genuine activation key hasil kar sakta hai.</li>
+      <li>Ek license key sirf <strong>ek specific computer</strong> par lock hoti hai aur kisi doosray computer par use nahi ho sakti.</li>
+    </ul>
+
+    <div class="support-box">
+      <h3 style="font-size: 18px; color: #166534; margin-bottom: 4px;">Direct Support & Official License Activation Helpline</h3>
+      <p style="color: #15803D; font-size: 13px;">Kissi bhi rehnumai, maslay ya license key hasil karne ke liye direct contact karein:</p>
+      
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 800; color: #14532D; margin: 8px 0;">
+        📞 +92 329 8938213
+      </div>
+
+      <a class="btn-whatsapp" href="https://wa.me/923298938213?text=Assalam%20o%20Alaikum!%20BitLyt%20Print%20ke%20hawale%20se%20rabta%20karna%20hai." target="_blank">
+        <span>💬</span> Chat on WhatsApp (+92 329 8938213)
+      </a>
+    </div>
+
+    <div class="footer">
+      BitLyt Technologies &copy; 2026 · 100% Offline Local Wi-Fi Smart Printing System
+    </div>
+  </div>
+</body>
+</html>
