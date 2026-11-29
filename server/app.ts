@@ -42,6 +42,14 @@ export function createServer(): FastifyInstance {
     },
   });
 
+  // Register Static File Serving for Public Assets (logos, icons)
+  const publicDir = path.resolve(process.cwd(), "public");
+  app.register(fastifyStatic, {
+    root: publicDir,
+    prefix: "/public/",
+    decorateReply: false,
+  });
+
   // Register Static File Serving for Mobile Portal (No-Cache so phone always gets fresh UI)
   const portalDir = path.resolve(process.cwd(), "public/portal");
   app.register(fastifyStatic, {

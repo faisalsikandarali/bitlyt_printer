@@ -1,10 +1,11 @@
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
-  "appId": "com.bitlyt.print",
-  "productName": "BitLyt Print",
+  "appId": "com.bitlyt.printmaster",
+  "productName": "BitLyt Print Master",
   "copyright": "Copyright © 2026 BitLyt Technologies",
   "directories": {
-    "output": "release"
+    "output": "release",
+    "buildResources": "build"
   },
   "files": [
     "dist/**/*",
@@ -14,20 +15,35 @@
     "server/templates/**/*",
     "package.json"
   ],
+  "extraResources": [
+    {
+      "from": "storage",
+      "to": "storage",
+      "filter": ["key_pool.json", "license.json", "keys_master_list.csv"]
+    }
+  ],
   "win": {
     "target": [
       {
         "target": "nsis",
         "arch": ["x64"]
       }
-    ]
+    ],
+    "icon": "build/icon.png",
+    "artifactName": "${productName}-Setup-${version}.${ext}",
+    "requestedExecutionLevel": "asInvoker"
   },
   "nsis": {
     "oneClick": false,
+    "perMachine": false,
     "allowToChangeInstallationDirectory": true,
+    "installerIcon": "build/icon.png",
+    "uninstallerIcon": "build/icon.png",
+    "installerHeaderIcon": "build/icon.png",
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "BitLyt Print",
-    "uninstallDisplayName": "BitLyt Print Offline System"
+    "shortcutName": "BitLyt Print Master",
+    "uninstallDisplayName": "BitLyt Print Master Server (Offline Printing)",
+    "runAfterFinish": true
   }
 }

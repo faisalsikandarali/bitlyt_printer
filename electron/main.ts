@@ -11,6 +11,8 @@ const __dirname = path.dirname(__filename);
 let mainWindow: BrowserWindowType | null = null;
 
 function createWindow() {
+  const iconPath = path.resolve(process.cwd(), "build/icon.png");
+
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
@@ -18,6 +20,7 @@ function createWindow() {
     minHeight: 650,
     title: "BitLyt Print — Shopkeeper Control Center",
     backgroundColor: "#FBF9F5",
+    icon: iconPath,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       nodeIntegration: false,
