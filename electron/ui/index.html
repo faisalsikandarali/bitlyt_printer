@@ -558,6 +558,25 @@
       color: var(--text-muted);
       background: var(--surface);
     }
+
+    /* Reject reason buttons */
+    .reject-reason-btn {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .reject-reason-btn:hover {
+      background: #FEE2E2;
+      border-color: #FCA5A5;
+      color: #DC2626;
+    }
   </style>
 </head>
 
@@ -692,6 +711,29 @@
     </div>
   </main>
 
+  <!-- Reject Reason Modal -->
+  <div class="modal-backdrop" id="reject-modal">
+    <div class="modal-content" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: #EF4444;">✕ Reject Order</h3>
+        <button class="btn-tool" onclick="closeRejectModal()">✕</button>
+      </div>
+      <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">Reject karne ki wajah chunein:</div>
+      <div style="display: flex; flex-direction: column; gap: 8px;" id="reject-reason-list">
+        <button class="reject-reason-btn" onclick="confirmReject('File corrupt / readable nahi')">📄 File corrupt / readable nahi</button>
+        <button class="reject-reason-btn" onclick="confirmReject('Wrong file type')">❌ Wrong file type (not supported)</button>
+        <button class="reject-reason-btn" onclick="confirmReject('Customer ne cancel kiya')">🚫 Customer ne cancel kiya</button>
+        <button class="reject-reason-btn" onclick="confirmReject('Printer busy / paper nahi')">🖨️ Printer busy / paper nahi</button>
+        <button class="reject-reason-btn" onclick="confirmReject('Inappropriate content')">⚠️ Inappropriate content</button>
+        <button class="reject-reason-btn" onclick="confirmReject('Duplicate order')">🔁 Duplicate order</button>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
+        <input type="text" id="reject-custom-reason" placeholder="Ya apni wajah likhein..." style="flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: var(--canvas);" />
+        <button class="btn-action btn-reject" style="white-space: nowrap;" onclick="confirmRejectCustom()">✕ Reject</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Pricing Settings Modal -->
   <div class="modal-backdrop" id="pricing-modal">
     <div class="modal-content">
@@ -823,6 +865,9 @@
       </div>
     </div>
   </div>
+
+<!-- Desktop Inline Toast -->
+  <div id="desktop-toast" style="position:fixed;bottom:28px;right:28px;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:700;z-index:9999;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.12);"></div>
 
   <footer>
     BitLyt Technologies &copy; 2026 · 100% Offline Local Wi-Fi Smart Printing System
@@ -987,7 +1032,7 @@
           actions = `
             <button class="btn-action" style="background: var(--card-tint); color: var(--text-primary);" onclick="openDocModal(${job.id})">👁️ Preview & Edit</button>
             <button class="btn-action btn-print" onclick="triggerPrint(${job.id})">🖨️ Approve & Print</button>
-            <button class="btn-action btn-reject" onclick="setJobStatus(${job.id}, 'rejected')">✕ Reject</button>
+            <button class="btn-action btn-reject" onclick="openRejectModal(${job.id})">✕ Reject</button>
           `;
         } else if (activeQueueTab === 'printing') {
           actions = `
@@ -1034,20 +1079,67 @@
       }).join('');
     }
 
-    async function setJobStatus(id, status) {
+    async function setJobStatus(id, status, reason) {
       try {
         const res = await fetch(`http://127.0.0.1:8787/api/jobs/${id}/status`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status }),
+          body: JSON.stringify({ status, reason }),
         });
         const data = await res.json();
         if (data.success) {
           loadJobs();
+          if (status === 'rejected')  showDesktopToast('✕ Order #' + id + ' Rejected', 'error');
+          if (status === 'completed') showDesktopToast('✓ Order #' + id + ' Completed!', 'success');
+          if (status === 'new')       showDesktopToast('↩ Order #' + id + ' Restored to Queue', 'info');
         }
       } catch (err) {
-        alert('Status update error: ' + err.message);
+        showDesktopToast('Error: ' + err.message, 'error');
       }
+    }
+
+    // ── Reject Reason Modal ──
+    let _rejectTargetJobId = null;
+
+    function openRejectModal(jobId) {
+      _rejectTargetJobId = jobId;
+      document.getElementById('reject-modal').classList.add('active');
+      document.getElementById('reject-custom-reason').value = '';
+    }
+
+    function closeRejectModal() {
+      document.getElementById('reject-modal').classList.remove('active');
+      _rejectTargetJobId = null;
+    }
+
+    function confirmReject(reason) {
+      if (!_rejectTargetJobId) return;
+      const id = _rejectTargetJobId;
+      closeRejectModal();
+      setJobStatus(id, 'rejected', reason);
+    }
+
+    function confirmRejectCustom() {
+      const reason = document.getElementById('reject-custom-reason').value.trim();
+      if (!reason) { document.getElementById('reject-custom-reason').focus(); return; }
+      confirmReject(reason);
+    }
+
+    // ── Desktop Inline Toast ──
+    function showDesktopToast(msg, type = 'success') {
+      const toast = document.getElementById('desktop-toast');
+      if (!toast) return;
+      const colors = { success: '#10B981', error: '#EF4444', info: '#3B82F6' };
+      toast.style.background = colors[type] || '#10B981';
+      toast.style.color = '#fff';
+      toast.innerText = msg;
+      toast.style.display = 'block';
+      toast.style.opacity = '1';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => { toast.style.display = 'none'; }, 300);
+      }, 3000);
     }
 
     async function triggerPrint(jobId) {
@@ -1058,13 +1150,14 @@
         });
         const data = await res.json();
         if (data.success) {
+          showDesktopToast('🖨️ Sent to Printer!', 'success');
           switchQueueTab('printing');
           loadJobs();
         } else {
-          alert('Spooler Error: ' + data.error);
+          showDesktopToast('❌ Spooler Error: ' + data.error, 'error');
         }
       } catch (err) {
-        alert('Print error: ' + err.message);
+        showDesktopToast('❌ Print error: ' + err.message, 'error');
       }
     }
 
@@ -1076,10 +1169,10 @@
         });
         const data = await res.json();
         if (data.success) {
-          alert(`Job re-sent to spooler: ${data.message}`);
+          showDesktopToast('🔄 Re-sent to Spooler!', 'info');
           loadJobs();
         } else {
-          alert('Retry failed: ' + data.error);
+          showDesktopToast('❌ Retry failed: ' + data.error, 'error');
         }
       } catch (err) {
         alert('Retry error: ' + err.message);
@@ -1216,14 +1309,14 @@
         });
         const data = await res.json();
         if (data.success) {
-          alert('✅ Pricing & Shop Settings Saved Successfully!');
+          showDesktopToast('✅ Settings Saved!', 'success');
           closePricingModal();
           checkHealth();
         } else {
-          alert('Error: ' + data.error);
+          showDesktopToast('❌ Error: ' + data.error, 'error');
         }
       } catch (err) {
-        alert('Save error: ' + err.message);
+        showDesktopToast('❌ Save error: ' + err.message, 'error');
       }
     }
 
