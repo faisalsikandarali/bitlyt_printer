@@ -13,9 +13,12 @@ export const networkRoutes: FastifyPluginAsync = async (app) => {
     const port = Number(process.env.PORT) || 8787;
     const portalUrl = `http://${localIp}:${port}/portal`;
 
+    // Automatically detect Wi-Fi credentials from Windows
+    const autoWifi = NetworkService.getActiveWifiCredentials();
     const shopSettings = SettingsRepository.getSettings();
-    const wifiSSID = query.ssid || shopSettings.shop_name || "BitLyt-Shop-WiFi";
-    const wifiPass = query.password || "12345678";
+
+    const wifiSSID = query.ssid || autoWifi.ssid || shopSettings.shop_name || "BitLyt-Shop-WiFi";
+    const wifiPass = query.password || autoWifi.password || "";
 
     const wifiString = QRCodeService.formatWifiString(wifiSSID, wifiPass);
     const wifiQRDataUrl = await QRCodeService.generateDataUrl(wifiString);
@@ -29,6 +32,7 @@ export const networkRoutes: FastifyPluginAsync = async (app) => {
       wifi: {
         ssid: wifiSSID,
         password: wifiPass,
+        isDetected: autoWifi.isDetected,
         qrDataUrl: wifiQRDataUrl,
       },
       portal: {
@@ -46,9 +50,12 @@ export const networkRoutes: FastifyPluginAsync = async (app) => {
     const port = Number(process.env.PORT) || 8787;
     const portalUrl = `http://${localIp}:${port}/portal`;
 
+    // Automatically detect Wi-Fi credentials from Windows
+    const autoWifi = NetworkService.getActiveWifiCredentials();
     const shopSettings = SettingsRepository.getSettings();
-    const wifiSSID = query.ssid || shopSettings.shop_name || "BitLyt-Shop-WiFi";
-    const wifiPass = query.password || "12345678";
+
+    const wifiSSID = query.ssid || autoWifi.ssid || shopSettings.shop_name || "BitLyt-Shop-WiFi";
+    const wifiPass = query.password || autoWifi.password || "";
 
     const wifiString = QRCodeService.formatWifiString(wifiSSID, wifiPass);
     const wifiQRDataUrl = await QRCodeService.generateDataUrl(wifiString);
@@ -59,6 +66,8 @@ export const networkRoutes: FastifyPluginAsync = async (app) => {
 
     html = html
       .replace(/{{SHOP_NAME}}/g, shopSettings.shop_name)
+      .replace(/{{WIFI_SSID}}/g, wifiSSID)
+      .replace(/{{WIFI_PASS}}/g, wifiPass || "(Direct Open)")
       .replace(/{{WIFI_QR}}/g, wifiQRDataUrl)
       .replace(/{{PORTAL_QR}}/g, portalQRDataUrl);
 

@@ -1,4 +1,5 @@
 import os from "os";
+import { execSync } from "child_process";
 
 export interface NetworkInterfaceInfo {
   name: string;
@@ -7,7 +8,58 @@ export interface NetworkInterfaceInfo {
   isWifi: boolean;
 }
 
+export interface WifiCredentials {
+  ssid: string;
+  password?: string;
+  isDetected: boolean;
+}
+
 export class NetworkService {
+  /**
+   * Automatically detects the active Wi-Fi SSID and its saved WPA2/WPA3 password from Windows.
+   * Runs `netsh wlan show interfaces` and `netsh wlan show profile name="<SSID>" key=clear`
+   */
+  static getActiveWifiCredentials(): WifiCredentials {
+    try {
+      if (process.platform !== "win32") {
+        return { ssid: "BitLyt-Shop-WiFi", password: "", isDetected: false };
+      }
+
+      // 1. Get currently connected SSID
+      const ifaceOutput = execSync("netsh wlan show interfaces", { encoding: "utf-8", timeout: 3000 });
+      const ssidMatch = ifaceOutput.match(/^\s*SSID\s*:\s*(.+)$/m);
+      if (!ssidMatch || !ssidMatch[1]) {
+        return { ssid: "BitLyt-Shop-WiFi", password: "", isDetected: false };
+      }
+
+      const activeSsid = ssidMatch[1].trim();
+
+      // 2. Extract Wi-Fi security key for that profile
+      let wifiPass = "";
+      try {
+        const profileOutput = execSync(`netsh wlan show profile name="${activeSsid}" key=clear`, {
+          encoding: "utf-8",
+          timeout: 3000,
+        });
+        const keyMatch = profileOutput.match(/^\s*Key Content\s*:\s*(.+)$/m);
+        if (keyMatch && keyMatch[1]) {
+          wifiPass = keyMatch[1].trim();
+        }
+      } catch (keyErr) {
+        console.warn("Could not retrieve Wi-Fi password automatically:", keyErr);
+      }
+
+      return {
+        ssid: activeSsid,
+        password: wifiPass,
+        isDetected: true,
+      };
+    } catch (err) {
+      console.warn("Wi-Fi auto-detection error:", err);
+      return { ssid: "BitLyt-Shop-WiFi", password: "", isDetected: false };
+    }
+  }
+
   /**
    * Scans all network interfaces and returns the best primary local IPv4 address.
    * Priority: Wi-Fi / WLAN adapters > Ethernet > fallback to 127.0.0.1
