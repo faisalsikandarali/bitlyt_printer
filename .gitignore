@@ -1,28 +1,6 @@
-# Dependencies
+# Dependencies (too large for GitHub standard push)
 node_modules/
 .pnpm-store/
 
-# Build outputs
-dist/
-build/
+# Large compiled binaries (installer EXE is 108MB, GitHub limit is 100MB)
 release/
-*.tsbuildinfo
-
-# Local Storage, SQLite DBs & Customer Uploads
-storage/
-storage/database/*.sqlite
-storage/database/*.sqlite-wal
-storage/database/*.sqlite-shm
-storage/jobs/
-storage/backups/
-
-# Environment and sensitive keys
-.env
-.env.local
-*.log
-
-# OS & Editor generated files
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
