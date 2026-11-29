@@ -869,6 +869,100 @@
 <!-- Desktop Inline Toast -->
   <div id="desktop-toast" style="position:fixed;bottom:28px;right:28px;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:700;z-index:9999;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.12);"></div>
 
+  <!-- ═══════════════════════════════════════════════════════════
+       LICENSE LOCK SCREEN OVERLAY
+       Shown when trial expires and no valid key entered.
+       z-index: 99999 → sits above everything.
+  ═══════════════════════════════════════════════════════════ -->
+  <div id="license-lock-overlay" style="
+    display: none;
+    position: fixed; inset: 0; z-index: 99999;
+    background: rgba(10, 10, 10, 0.97);
+    backdrop-filter: blur(12px);
+    align-items: center; justify-content: center;
+    flex-direction: column;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  ">
+    <div style="
+      background: #FFFFFF; border-radius: 24px; padding: 40px 36px;
+      max-width: 500px; width: 92%; text-align: center;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    ">
+      <!-- Lock Icon -->
+      <div style="font-size: 52px; margin-bottom: 12px;">🔒</div>
+
+      <!-- Title -->
+      <h2 style="font-size: 22px; font-weight: 800; color: #18181B; margin-bottom: 6px; letter-spacing: -0.03em;">
+        Trial Khatam Ho Gaya
+      </h2>
+      <p style="font-size: 13px; color: #71717A; margin-bottom: 4px;">
+        Aapka 3-day free trial expire ho chuka hai.
+      </p>
+      <p style="font-size: 13px; color: #71717A; margin-bottom: 24px;">
+        Software continue karne ke liye activation key enter karein.
+      </p>
+
+      <!-- Machine Code -->
+      <div style="
+        background: #F4F4F5; border-radius: 12px; padding: 12px 16px;
+        margin-bottom: 20px; text-align: left;
+      ">
+        <div style="font-size: 11px; font-weight: 700; color: #71717A; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">
+          Aapka Machine Code (WhatsApp par bheijein)
+        </div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; color: #18181B; letter-spacing: 0.05em;" id="lock-machine-code">
+          BL-????-????-????
+        </div>
+      </div>
+
+      <!-- Key Input -->
+      <input type="text" id="lock-key-input"
+        placeholder="BLTX-XXXX-XXXX-XXXX-XXXX"
+        style="
+          width: 100%; padding: 12px 16px; border: 2px solid #E4E4E7;
+          border-radius: 10px; font-size: 14px; font-weight: 600;
+          font-family: 'JetBrains Mono', monospace; color: #18181B;
+          background: #FAFAFA; outline: none; margin-bottom: 10px;
+          text-transform: uppercase; letter-spacing: 0.05em;
+          box-sizing: border-box;
+        "
+        oninput="this.value = this.value.toUpperCase()"
+        onkeydown="if(event.key === 'Enter') activateLicense()" />
+
+      <!-- Error message -->
+      <div id="lock-error-msg" style="
+        display: none; color: #EF4444; font-size: 12px; font-weight: 600;
+        margin-bottom: 10px; text-align: left; padding: 8px 12px;
+        background: #FEF2F2; border-radius: 8px; border: 1px solid #FCA5A5;
+      "></div>
+
+      <!-- Activate Button -->
+      <button onclick="activateLicense()" id="lock-activate-btn" style="
+        width: 100%; background: #18181B; color: #FFFFFF; border: none;
+        border-radius: 10px; padding: 13px; font-size: 14px; font-weight: 700;
+        cursor: pointer; margin-bottom: 16px; font-family: inherit;
+        transition: background 0.15s ease;
+      ">
+        🔑 Activate Now
+      </button>
+
+      <!-- WhatsApp Contact -->
+      <a id="lock-whatsapp-link" href="#" target="_blank" style="
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        background: #DCFCE7; color: #16A34A; border: 1px solid #BBF7D0;
+        border-radius: 10px; padding: 11px; font-size: 13px; font-weight: 700;
+        text-decoration: none; margin-bottom: 12px;
+      ">
+        <span style="font-size: 18px;">📱</span>
+        WhatsApp par Key Lein — BitLyt Technologies
+      </a>
+
+      <div style="font-size: 11px; color: #A1A1AA;">
+        Key ek machine par hi kaam karegi. Dobara install par same key chalegi.
+      </div>
+    </div>
+  </div>
+
   <footer>
     BitLyt Technologies &copy; 2026 · 100% Offline Local Wi-Fi Smart Printing System
   </footer>
@@ -1208,44 +1302,166 @@
 
     let currentLicenseStatus = null;
 
+    // ══════════════════════════════════════════════════════
+    //  LICENSE SYSTEM — Trial + Pool Key Activation
+    // ══════════════════════════════════════════════════════
+
     async function loadLicenseStatus() {
       try {
         const res = await fetch('http://127.0.0.1:8787/api/license/status');
         const data = await res.json();
-        if (data.success) {
-          currentLicenseStatus = data.status;
-          const label = document.getElementById('license-status-label');
-          if (data.status.isActivated) {
+        if (!data.success) return;
+
+        currentLicenseStatus = data.status;
+        const s = data.status;
+        const label = document.getElementById('license-status-label');
+
+        if (s.isActivated) {
+          // ── ACTIVATED ──
+          if (label) {
             label.innerText = '🔑 Lifetime License: Active';
             label.style.color = 'var(--status-green)';
-          } else {
-            label.innerText = '⚠️ Trial / Click to Activate';
+          }
+          hideLockOverlay();
+          hideTrialBanner();
+
+        } else if (s.trialDaysLeft > 0) {
+          // ── TRIAL ACTIVE ──
+          if (label) {
+            label.innerText = `⏳ Trial: ${s.trialDaysLeft} din bacha hai`;
             label.style.color = 'var(--status-amber)';
           }
+          hideLockOverlay();
+          showTrialBanner(s.trialDaysLeft, s.whatsappContactUrl);
+
+        } else {
+          // ── TRIAL EXPIRED ──
+          if (label) {
+            label.innerText = '🔒 Trial Expired — Activate Now';
+            label.style.color = '#EF4444';
+          }
+          showLockOverlay(s.machineCode, s.whatsappContactUrl);
         }
+
       } catch (err) {
         console.warn('License status check error:', err);
       }
     }
 
-    async function promptLicenseActivation() {
-      if (!currentLicenseStatus) return;
-      const msg = `Machine Code: ${currentLicenseStatus.machineCode}\n\nStatus: ${currentLicenseStatus.isActivated ? 'LIFETIME ACTIVATED' : 'TRIAL'}\n\nEnter License Key to Activate:`;
-      const key = prompt(msg, currentLicenseStatus.licenseKey || '');
-      if (key) {
-        try {
-          const res = await fetch('http://127.0.0.1:8787/api/license/activate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ licenseKey: key.trim() }),
-          });
-          const data = await res.json();
-          alert(data.message || data.error);
-          loadLicenseStatus();
-        } catch (err) {
-          alert('Activation error: ' + err.message);
-        }
+    // ── Lock Screen ─────────────────────────────────────
+
+    function showLockOverlay(machineCode, whatsappUrl) {
+      const overlay = document.getElementById('license-lock-overlay');
+      if (!overlay) return;
+      overlay.style.display = 'flex';
+      const mcEl = document.getElementById('lock-machine-code');
+      if (mcEl) mcEl.innerText = machineCode || 'N/A';
+      const wa = document.getElementById('lock-whatsapp-link');
+      if (wa) wa.href = whatsappUrl || '#';
+    }
+
+    function hideLockOverlay() {
+      const overlay = document.getElementById('license-lock-overlay');
+      if (overlay) overlay.style.display = 'none';
+    }
+
+    // ── Trial Banner ─────────────────────────────────────
+
+    function showTrialBanner(daysLeft, whatsappUrl) {
+      let banner = document.getElementById('trial-banner');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'trial-banner';
+        banner.style.cssText = `
+          position: fixed; top: 0; left: 0; right: 0; z-index: 9000;
+          background: linear-gradient(90deg, #F59E0B, #D97706);
+          color: #FFFFFF; font-size: 13px; font-weight: 700;
+          padding: 8px 20px; display: flex; align-items: center;
+          justify-content: space-between; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+          font-family: 'Plus Jakarta Sans', sans-serif;
+        `;
+        document.body.prepend(banner);
       }
+      const color = daysLeft === 1 ? '#FEE2E2' : '#FFF3CD';
+      banner.style.background = daysLeft <= 1
+        ? 'linear-gradient(90deg, #DC2626, #B91C1C)'
+        : 'linear-gradient(90deg, #F59E0B, #D97706)';
+      banner.innerHTML = `
+        <span>⏳ Free Trial: <strong>${daysLeft} din</strong> bacha hai (3 mein se) — Activate kar ke kaam jaari rakhein!</span>
+        <a href="${whatsappUrl}" target="_blank" style="
+          background: #FFFFFF; color: #D97706; padding: 4px 14px;
+          border-radius: 999px; font-size: 12px; font-weight: 800;
+          text-decoration: none; white-space: nowrap; margin-left: 12px;
+        ">📱 Key Lein (WhatsApp)</a>
+      `;
+    }
+
+    function hideTrialBanner() {
+      const banner = document.getElementById('trial-banner');
+      if (banner) banner.remove();
+    }
+
+    // ── Lock Screen Activation ───────────────────────────
+
+    async function activateLicense() {
+      const keyInput = document.getElementById('lock-key-input');
+      const errorDiv = document.getElementById('lock-error-msg');
+      const btn = document.getElementById('lock-activate-btn');
+      const key = (keyInput?.value || '').trim().toUpperCase();
+
+      if (!key || key.length < 20) {
+        if (errorDiv) {
+          errorDiv.innerText = '⚠️ Valid key darj karein (BLTX-XXXX-XXXX-XXXX-XXXX format mein)';
+          errorDiv.style.display = 'block';
+        }
+        return;
+      }
+
+      if (btn) btn.innerText = '⏳ Verifying...';
+      if (errorDiv) errorDiv.style.display = 'none';
+
+      try {
+        const res = await fetch('http://127.0.0.1:8787/api/license/activate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ licenseKey: key }),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          hideLockOverlay();
+          hideTrialBanner();
+          showDesktopToast('✅ BitLyt Print Activated! Lifetime License Active.', 'success');
+          loadLicenseStatus();
+        } else {
+          if (errorDiv) {
+            errorDiv.innerText = data.message || data.error || 'Activation failed.';
+            errorDiv.style.display = 'block';
+          }
+        }
+      } catch (err) {
+        if (errorDiv) {
+          errorDiv.innerText = '❌ Server se connect nahi ho saka: ' + err.message;
+          errorDiv.style.display = 'block';
+        }
+      } finally {
+        if (btn) btn.innerText = '🔑 Activate Now';
+      }
+    }
+
+    // ── Header click → open activation from header label ─
+
+    async function promptLicenseActivation() {
+      if (!currentLicenseStatus) { await loadLicenseStatus(); }
+      const s = currentLicenseStatus;
+      if (!s) return;
+
+      if (s.isActivated) {
+        showDesktopToast(`✅ Activated on ${new Date(s.activatedAt).toLocaleDateString('ur-PK')} · Key: ${s.licenseKey}`, 'success');
+        return;
+      }
+      // Open WhatsApp + show lock screen to enter key
+      showLockOverlay(s.machineCode, s.whatsappContactUrl);
     }
 
     async function triggerAutoPurge() {
@@ -1253,9 +1469,9 @@
       try {
         const res = await fetch('http://127.0.0.1:8787/api/maintenance/purge', { method: 'POST' });
         const data = await res.json();
-        alert(data.message);
+        showDesktopToast('🧹 ' + data.message, 'info');
       } catch (err) {
-        alert('Purge error: ' + err.message);
+        showDesktopToast('Purge error: ' + err.message, 'error');
       }
     }
 

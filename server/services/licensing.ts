@@ -1,155 +1,294 @@
+/**
+ * BitLyt Print — Licensing & Trial Service
+ *
+ * Architecture:
+ *  - 3-day free trial from first install (stored in storage/license.json)
+ *  - 1000 pre-generated random keys stored in storage/key_pool.json
+ *  - Each key is 24-char alphanumeric: BLTX-XXXX-XXXX-XXXX-XXXX
+ *  - One key = one machine. If key already claimed by another machineCode → rejected
+ *  - Machine fingerprint: Motherboard UUID + CPU ID (Windows) or hostname fallback
+ */
+
 import crypto from "crypto";
 import os from "os";
 import fs from "fs";
 import path from "path";
 import { execSync } from "child_process";
 
-export interface LicenseInfo {
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+export type LicenseState = "trial" | "trial_expired" | "activated";
+
+export interface LicenseStatus {
+  state: LicenseState;
   machineCode: string;
+  trialStartedAt: string;
+  trialDaysLeft: number;        // 0 when expired
+  trialTotalDays: number;       // always 3
   isActivated: boolean;
-  licenseKey?: string;
   activatedAt?: string;
+  licenseKey?: string;
   shopName?: string;
+  whatsappContactUrl: string;
 }
 
-export class LicensingService {
-  private static readonly SECRET_SALT = "BITLYT_PRINT_OFFLINE_SECRET_2026";
-  private static readonly LICENSE_FILE = path.resolve(process.cwd(), "storage/license.json");
+export interface KeyPoolEntry {
+  key: string;
+  usedByMachine?: string;
+  usedAt?: string;
+}
 
-  /**
-   * Generates a deterministic, hardware-locked Machine Code for this PC.
-   */
+// ─── Paths ───────────────────────────────────────────────────────────────────
+
+const STORAGE_DIR = path.resolve(process.cwd(), "storage");
+const LICENSE_FILE = path.join(STORAGE_DIR, "license.json");
+const KEY_POOL_FILE = path.join(STORAGE_DIR, "key_pool.json");
+
+const TRIAL_DAYS = 3;
+const WHATSAPP_NUMBER = "923001234567"; // Change to your actual number
+const WHATSAPP_MSG = encodeURIComponent(
+  "Assalam o Alaikum! BitLyt Print activate karna chahta hoon. Mera Machine Code hai: "
+);
+
+// ─── LicensingService ─────────────────────────────────────────────────────────
+
+export class LicensingService {
+
+  // ── Machine Fingerprint ──────────────────────────────────────────────────
+
   static getMachineCode(): string {
     let hwString = "";
-
     try {
       if (process.platform === "win32") {
-        // Query Motherboard UUID and Processor ID
-        const uuidCmd = `powershell.exe -NoProfile -Command "(Get-CimInstance Win32_ComputerSystemProduct).UUID"`;
-        const uuid = execSync(uuidCmd, { encoding: "utf-8" }).trim();
+        const uuid = execSync(
+          `powershell.exe -NoProfile -Command "(Get-CimInstance Win32_ComputerSystemProduct).UUID"`,
+          { encoding: "utf-8", timeout: 4000 }
+        ).trim();
         hwString += uuid;
 
-        const cpuCmd = `powershell.exe -NoProfile -Command "(Get-CimInstance Win32_Processor).ProcessorId"`;
-        const cpu = execSync(cpuCmd, { encoding: "utf-8" }).trim();
+        const cpu = execSync(
+          `powershell.exe -NoProfile -Command "(Get-CimInstance Win32_Processor).ProcessorId"`,
+          { encoding: "utf-8", timeout: 4000 }
+        ).trim();
         hwString += `_${cpu}`;
       } else {
-        hwString += `${os.hostname()}_${os.platform()}_${os.arch()}`;
+        hwString = `${os.hostname()}_${os.platform()}_${os.arch()}`;
       }
     } catch {
-      // Fallback to network MAC and CPU count
-      const interfaces = os.networkInterfaces();
-      const macs = Object.values(interfaces)
+      const macs = Object.values(os.networkInterfaces())
         .flat()
         .map((i) => i?.mac)
         .filter(Boolean)
         .join(":");
-      hwString += `${os.hostname()}_${macs}`;
+      hwString = `${os.hostname()}_${macs}`;
     }
 
-    // SHA-256 hash truncated to formatted license code: BITLYT-XXXX-XXXX-XXXX
-    const hash = crypto.createHash("sha256").update(hwString).digest("hex").toUpperCase();
-    const part1 = hash.substring(0, 4);
-    const part2 = hash.substring(4, 8);
-    const part3 = hash.substring(8, 12);
-
-    return `BITLYT-${part1}-${part2}-${part3}`;
-  }
-
-  /**
-   * Developer utility: Generates the valid License Key for a given Machine Code.
-   */
-  static generateLicenseKey(machineCode: string): string {
-    const clean = machineCode.trim().toUpperCase();
-    const signature = crypto
-      .createHmac("sha256", this.SECRET_SALT)
-      .update(clean)
+    const hash = crypto
+      .createHash("sha256")
+      .update(hwString + "BITLYT_SALT_2026")
       .digest("hex")
       .toUpperCase();
 
-    const p1 = signature.substring(0, 4);
-    const p2 = signature.substring(4, 8);
-    const p3 = signature.substring(8, 12);
-    const p4 = signature.substring(12, 16);
-
-    return `KEY-${p1}-${p2}-${p3}-${p4}`;
+    // Format: BL-XXXX-XXXX-XXXX  (16 hex chars, easy to read)
+    return `BL-${hash.substring(0, 4)}-${hash.substring(4, 8)}-${hash.substring(8, 12)}`;
   }
 
+  // ── Storage helpers ──────────────────────────────────────────────────────
+
+  private static ensureStorage(): void {
+    if (!fs.existsSync(STORAGE_DIR)) fs.mkdirSync(STORAGE_DIR, { recursive: true });
+  }
+
+  private static readLicense(): Record<string, unknown> {
+    try {
+      if (fs.existsSync(LICENSE_FILE))
+        return JSON.parse(fs.readFileSync(LICENSE_FILE, "utf-8"));
+    } catch { /* ignore */ }
+    return {};
+  }
+
+  private static writeLicense(data: Record<string, unknown>): void {
+    this.ensureStorage();
+    fs.writeFileSync(LICENSE_FILE, JSON.stringify(data, null, 2));
+  }
+
+  private static readKeyPool(): KeyPoolEntry[] {
+    try {
+      if (fs.existsSync(KEY_POOL_FILE))
+        return JSON.parse(fs.readFileSync(KEY_POOL_FILE, "utf-8"));
+    } catch { /* ignore */ }
+    return [];
+  }
+
+  private static writeKeyPool(pool: KeyPoolEntry[]): void {
+    this.ensureStorage();
+    fs.writeFileSync(KEY_POOL_FILE, JSON.stringify(pool, null, 2));
+  }
+
+  // ── Trial Logic ──────────────────────────────────────────────────────────
+
   /**
-   * Verifies if a license key is valid for this specific machine.
+   * Returns or initialises the trial start date.
+   * First call stamps the install date; subsequent calls read it.
    */
-  static verifyLicense(key?: string): boolean {
+  private static getOrInitTrialStart(): string {
+    const data = this.readLicense();
+    if (data.trialStartedAt && typeof data.trialStartedAt === "string") {
+      return data.trialStartedAt;
+    }
+    const now = new Date().toISOString();
+    this.writeLicense({ ...data, trialStartedAt: now });
+    return now;
+  }
+
+  private static trialDaysLeft(trialStartedAt: string): number {
+    const start = new Date(trialStartedAt).getTime();
+    const elapsed = Date.now() - start;
+    const elapsedDays = elapsed / (1000 * 60 * 60 * 24);
+    return Math.max(0, Math.ceil(TRIAL_DAYS - elapsedDays));
+  }
+
+  // ── Status ───────────────────────────────────────────────────────────────
+
+  static getStatus(): LicenseStatus {
     const machineCode = this.getMachineCode();
-    const expectedKey = this.generateLicenseKey(machineCode);
+    const data = this.readLicense();
+    const trialStartedAt = this.getOrInitTrialStart();
+    const daysLeft = this.trialDaysLeft(trialStartedAt);
+    const isActivated = !!(data.isActivated && data.licenseKey);
 
-    if (key) {
-      return key.trim().toUpperCase() === expectedKey;
+    let state: LicenseState;
+    if (isActivated) {
+      state = "activated";
+    } else if (daysLeft > 0) {
+      state = "trial";
+    } else {
+      state = "trial_expired";
     }
 
-    // Check saved license file
-    if (fs.existsSync(this.LICENSE_FILE)) {
-      try {
-        const data = JSON.parse(fs.readFileSync(this.LICENSE_FILE, "utf-8"));
-        return data.licenseKey === expectedKey;
-      } catch {
-        return false;
-      }
-    }
-
-    return false;
+    return {
+      state,
+      machineCode,
+      trialStartedAt,
+      trialDaysLeft: isActivated ? TRIAL_DAYS : daysLeft,
+      trialTotalDays: TRIAL_DAYS,
+      isActivated,
+      activatedAt: data.activatedAt as string | undefined,
+      licenseKey: data.licenseKey as string | undefined,
+      shopName: data.shopName as string | undefined,
+      whatsappContactUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MSG}${encodeURIComponent(machineCode)}`,
+    };
   }
 
   /**
-   * Activates the software on this PC with a license key.
+   * Returns true if the app is allowed to run (trial active OR activated).
+   */
+  static isAllowed(): boolean {
+    const status = this.getStatus();
+    return status.isActivated || status.trialDaysLeft > 0;
+  }
+
+  // ── Activation ───────────────────────────────────────────────────────────
+
+  /**
+   * Attempts to activate with a key from the pool.
+   * Rules:
+   *  1. Key must exist in pool
+   *  2. If key already claimed by SAME machine → allow (re-activation)
+   *  3. If key already claimed by DIFFERENT machine → reject "Already Used"
+   *  4. If key not yet claimed → claim it and activate
    */
   static activate(key: string, shopName?: string): { success: boolean; message: string } {
+    const cleanKey = key.trim().toUpperCase();
     const machineCode = this.getMachineCode();
-    const isValid = this.verifyLicense(key);
 
-    if (!isValid) {
+    if (!cleanKey || cleanKey.length < 20) {
+      return { success: false, message: "Invalid key format. Key must be at least 20 characters." };
+    }
+
+    const pool = this.readKeyPool();
+    if (pool.length === 0) {
+      return { success: false, message: "Key pool not initialized. Contact BitLyt support." };
+    }
+
+    const entry = pool.find((e) => e.key === cleanKey);
+
+    if (!entry) {
       return {
         success: false,
-        message: "Invalid License Key for this machine. Please contact BitLyt Technologies.",
+        message: "❌ Key not found. Please contact BitLyt Technologies on WhatsApp to get a valid key.",
       };
     }
 
-    const licenseData: LicenseInfo = {
-      machineCode,
-      isActivated: true,
-      licenseKey: key.trim().toUpperCase(),
-      activatedAt: new Date().toISOString(),
-      shopName: shopName || "BitLyt Licensed Shop",
-    };
+    if (entry.usedByMachine && entry.usedByMachine !== machineCode) {
+      return {
+        success: false,
+        message: "⚠️ This key is already activated on another PC. Each key can only be used on ONE machine. Please contact BitLyt for a new key.",
+      };
+    }
 
-    fs.writeFileSync(this.LICENSE_FILE, JSON.stringify(licenseData, null, 2));
+    // Claim the key
+    entry.usedByMachine = machineCode;
+    entry.usedAt = new Date().toISOString();
+    this.writeKeyPool(pool);
+
+    // Save license file
+    const existing = this.readLicense();
+    this.writeLicense({
+      ...existing,
+      isActivated: true,
+      licenseKey: cleanKey,
+      machineCode,
+      activatedAt: existing.activatedAt || new Date().toISOString(),
+      shopName: shopName || (existing.shopName as string) || "BitLyt Licensed Shop",
+    });
 
     return {
       success: true,
-      message: "BitLyt Print Activated Successfully (Lifetime License Locked to this PC).",
+      message: `✅ BitLyt Print Activated Successfully! This license is now permanently locked to this PC.`,
     };
   }
 
-  /**
-   * Returns current license status for the UI.
-   */
-  static getStatus(): LicenseInfo {
-    const machineCode = this.getMachineCode();
-    const isActivated = this.verifyLicense();
+  // ── Key Pool Generation (Developer Utility) ──────────────────────────────
 
-    let details: Partial<LicenseInfo> = {};
-    if (fs.existsSync(this.LICENSE_FILE)) {
-      try {
-        details = JSON.parse(fs.readFileSync(this.LICENSE_FILE, "utf-8"));
-      } catch {
-        // ignore
+  /**
+   * Generates `count` unique 24-char keys: BLTX-XXXX-XXXX-XXXX-XXXX
+   * Saves/merges into key_pool.json. Call once from generate-keys script.
+   */
+  static generateKeyPool(count: number = 1000): void {
+    this.ensureStorage();
+
+    const existing = this.readKeyPool();
+    const existingSet = new Set(existing.map((e) => e.key));
+
+    const newKeys: KeyPoolEntry[] = [];
+    let attempts = 0;
+
+    while (newKeys.length < count && attempts < count * 10) {
+      attempts++;
+      const raw = crypto.randomBytes(16).toString("hex").toUpperCase();
+      // Format: BLTX-XXXX-XXXX-XXXX-XXXX  (20 chars payload, 24 with dashes)
+      const key = `BLTX-${raw.substring(0, 4)}-${raw.substring(4, 8)}-${raw.substring(8, 12)}-${raw.substring(12, 16)}`;
+      if (!existingSet.has(key)) {
+        existingSet.add(key);
+        newKeys.push({ key });
       }
     }
 
-    return {
-      machineCode,
-      isActivated,
-      licenseKey: details.licenseKey,
-      activatedAt: details.activatedAt,
-      shopName: details.shopName,
-    };
+    const merged = [...existing, ...newKeys];
+    this.writeKeyPool(merged);
+
+    console.log(`✅ Generated ${newKeys.length} new keys. Total pool: ${merged.length} keys.`);
+    console.log(`📁 Saved to: ${KEY_POOL_FILE}`);
+    console.log(`\nSample keys (first 5):`);
+    newKeys.slice(0, 5).forEach((e) => console.log(`  ${e.key}`));
+  }
+
+  // ── Admin: Pool Stats ─────────────────────────────────────────────────────
+
+  static getPoolStats(): { total: number; used: number; available: number } {
+    const pool = this.readKeyPool();
+    const used = pool.filter((e) => !!e.usedByMachine).length;
+    return { total: pool.length, used, available: pool.length - used };
   }
 }
